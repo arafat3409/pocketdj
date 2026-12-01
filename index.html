@@ -1,1511 +1,1700 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0b1120">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>PocketDJ Pro — Dual Deck Event Mixer</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PocketDJ Pro — Event Playlist & Karaoke Deck</title>
+  <!-- Favicon Ikon Merah Biru -->
+  <link rel="icon" type="image/png" href="icon-pocketdj.png" />
+  <link rel="apple-touch-icon" href="icon-pocketdj.png" />
+
   <style>
     :root {
-      --bg-main: #0f172a;
-      --bg-card: #1e293b;
-      --bg-dark: #0b1120;
-      --deck-a: #38bdf8;
-      --deck-a-bg: rgba(56, 189, 248, 0.12);
-      --deck-b: #fb923c;
-      --deck-b-bg: rgba(251, 146, 60, 0.12);
-      --success: #10b981;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --purple: #a855f7;
-      --text-primary: #f8fafc;
+      --bg-dark: #070b14;
+      --bg-panel: #0f172a;
+      --bg-card: #162036;
+      --border-color: #24324d;
+      --blue-primary: #3b82f6;
+      --blue-glow: rgba(59, 130, 246, 0.35);
+      --cyan-accent: #06b6d4;
+      --red-primary: #ef4444;
+      --red-glow: rgba(239, 68, 68, 0.35);
+      --text-main: #f8fafc;
       --text-muted: #94a3b8;
+      --green-ok: #10b981;
+      --amber-warn: #f59e0b;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-main);
-      color: var(--text-primary);
-      display: flex;
-      justify-content: center;
+      background: radial-gradient(circle at top left, #0c1933 0%, var(--bg-dark) 55%);
+      color: var(--text-main);
       min-height: 100vh;
-    }
-
-    .app-container {
-      width: 100%;
-      max-width: 680px;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
+      padding: 14px;
+      user-select: none;
     }
 
     /* HEADER */
-    header {
-      padding: 9px 12px;
-      background: var(--bg-dark);
+    .topbar {
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #1e293b;
-      flex-shrink: 0;
-      gap: 6px;
-    }
-
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
 
     .brand {
-      font-weight: 800;
-      font-size: 1rem;
-      letter-spacing: 0.3px;
-      white-space: nowrap;
-    }
-
-    .brand span {
-      color: var(--deck-a);
-    }
-
-    .wake-badge {
-      font-size: 0.6rem;
-      font-weight: 700;
-      padding: 3px 6px;
-      border-radius: 6px;
-      background: #1e293b;
-      color: var(--text-muted);
-      border: 1px solid #334155;
-      white-space: nowrap;
-    }
-
-    .wake-badge.active {
-      color: #fde047;
-      border-color: rgba(250, 204, 21, 0.45);
-      background: rgba(250, 204, 21, 0.12);
-    }
-
-    .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 12px;
     }
 
-    .view-toggle {
-      background: #1e293b;
-      color: var(--text-primary);
-      border: 1px solid #334155;
-      padding: 7px 9px;
-      border-radius: 9px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      cursor: pointer;
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--blue-primary);
+      box-shadow: 0 0 14px var(--blue-glow), 0 0 14px var(--red-glow);
+      background: #0a1122;
     }
 
-    .btn-add {
-      background: var(--deck-a);
-      color: #0f172a;
-      border: none;
-      padding: 7px 11px;
-      border-radius: 9px;
-      font-weight: 800;
-      font-size: 0.78rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-add:active, .view-toggle:active {
-      transform: scale(0.96);
-    }
-
-    /* GLOBAL STATUS & VISUALIZER BAR */
-    .top-status-bar {
-      background: #131c31;
-      padding: 5px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #1e293b;
-      flex-shrink: 0;
-      gap: 8px;
-    }
-
-    .pill-group {
-      display: flex;
-      gap: 5px;
-      align-items: center;
-    }
-
-    .mode-pill {
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: var(--success);
-      padding: 3px 8px;
-      border-radius: 20px;
-      font-weight: 700;
-      font-size: 0.64rem;
-      cursor: pointer;
-    }
-
-    .mode-pill.off {
-      color: var(--text-muted);
-    }
-
-    #visualizerCanvas {
-      width: 90px;
-      height: 20px;
-      background: #0b1120;
-      border-radius: 5px;
-      border: 1px solid #334155;
-    }
-
-    /* DUAL DECK GRID */
-    .decks-wrapper {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding: 8px 10px 4px;
-      flex-shrink: 0;
-    }
-
-    .decks-wrapper.single-mode {
-      grid-template-columns: 1fr;
-    }
-
-    .decks-wrapper.single-mode .deck-card.hidden-single {
-      display: none;
-    }
-
-    .deck-card {
-      background: var(--bg-card);
-      border-radius: 14px;
-      padding: 9px 10px;
-      border: 1px solid #334155;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .deck-card.deck-a.focused {
-      border-color: var(--deck-a);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.15);
-    }
-
-    .deck-card.deck-b.focused {
-      border-color: var(--deck-b);
-      box-shadow: 0 0 12px rgba(251, 146, 60, 0.15);
-    }
-
-    .deck-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.66rem;
+    .brand-title h1 {
+      font-size: 1.25rem;
       font-weight: 800;
       letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #38bdf8, #3b82f6 50%, #ef4444 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    .deck-tag-a {
-      color: var(--deck-a);
-      background: var(--deck-a-bg);
-      padding: 2px 7px;
-      border-radius: 6px;
-    }
-
-    .deck-tag-b {
-      color: var(--deck-b);
-      background: var(--deck-b-bg);
-      padding: 2px 7px;
-      border-radius: 6px;
-    }
-
-    .deck-time {
-      font-variant-numeric: tabular-nums;
+    .brand-title p {
+      font-size: 0.78rem;
       color: var(--text-muted);
-      font-size: 0.66rem;
     }
 
-    .deck-time span {
-      color: var(--text-primary);
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge.active {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* MAIN GRID */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .panel-header h2 {
+      font-size: 0.98rem;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .deck-title {
-      font-size: 0.82rem;
+    /* EMERGENCY & MASTER CONTROLS */
+    .master-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .master-actions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.12);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-blue {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: #3b82f6;
+      box-shadow: 0 4px 12px var(--blue-glow);
+    }
+
+    .btn-red {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      border-color: #ef4444;
+      box-shadow: 0 4px 12px var(--red-glow);
+    }
+
+    .btn-talkover.active {
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+      border-color: #fca5a5;
+      animation: pulseRed 1.2s infinite;
+    }
+
+    .btn-automix.active {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border-color: #38bdf8;
+      box-shadow: 0 0 14px var(--blue-glow);
+    }
+
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
+      50% { box-shadow: 0 0 22px rgba(239, 68, 68, 1); }
+    }
+
+    /* DUAL DECKS */
+    .decks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .decks-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .deck {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 13px;
+      position: relative;
+    }
+
+    .deck.deck-a {
+      border-top: 3px solid var(--blue-primary);
+    }
+
+    .deck.deck-b {
+      border-top: 3px solid var(--red-primary);
+    }
+
+    .deck-badge {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .deck-a .deck-badge span:first-child {
+      color: #60a5fa;
+    }
+
+    .deck-b .deck-badge span:first-child {
+      color: #f87171;
+    }
+
+    .track-title {
+      font-size: 0.92rem;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: #ffffff;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .progress-wrap {
+      margin-bottom: 10px;
     }
 
     input[type="range"] {
       width: 100%;
-      accent-color: var(--deck-a);
-      height: 5px;
-      border-radius: 5px;
-      background: #0f172a;
+      accent-color: var(--blue-primary);
       cursor: pointer;
     }
 
-    .deck-b input[type="range"].seek-slider {
-      accent-color: var(--deck-b);
+    .deck-b input[type="range"] {
+      accent-color: var(--red-primary);
     }
 
-    .deck-transport {
-      display: grid;
-      grid-template-columns: 1fr 1.5fr 1fr 1fr;
-      gap: 4px;
-    }
-
-    .d-btn {
-      background: #0f172a;
-      color: var(--text-primary);
-      border: 1px solid #334155;
-      border-radius: 8px;
-      height: 34px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .d-btn:active {
-      transform: scale(0.95);
-    }
-
-    .d-btn.play-btn {
-      background: var(--success);
-      color: #052e16;
-      border: none;
-      font-size: 0.82rem;
-    }
-
-    .d-btn.play-btn.paused {
-      background: var(--warning);
-      color: #451a03;
-    }
-
-    .d-btn.reff-btn {
-      color: #d8b4fe;
-      border-color: rgba(168, 85, 247, 0.4);
-    }
-
-    /* TEMPO / PITCH ROW PER DECK */
-    .tempo-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(15, 23, 42, 0.65);
-      padding: 4px 7px;
-      border-radius: 7px;
-    }
-
-    .tempo-label {
-      font-size: 0.62rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .tempo-val {
-      font-size: 0.64rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--deck-a);
-      min-width: 34px;
-      text-align: right;
-      cursor: pointer;
-    }
-
-    .deck-b .tempo-val {
-      color: var(--deck-b);
-    }
-
-    /* CROSSFADER & MC EMERGENCY STRIP */
-    .mixer-strip {
-      background: var(--bg-card);
-      margin: 4px 10px;
-      padding: 8px 10px;
-      border-radius: 13px;
-      border: 1px solid #334155;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .xfader-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .xf-jump {
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: var(--text-primary);
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 4px 8px;
-      border-radius: 7px;
-      cursor: pointer;
-    }
-
-    .xf-jump.a { color: var(--deck-a); border-color: rgba(56, 189, 248, 0.4); }
-    .xf-jump.b { color: var(--deck-b); border-color: rgba(251, 146, 60, 0.4); }
-
-    .xfader-slider {
-      flex: 1;
-      height: 8px !important;
-      accent-color: #f8fafc !important;
-    }
-
-    /* MC QUICK RESPONSE BUTTONS */
-    .mc-action-row {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 7px;
-    }
-
-    .mc-btn {
-      border-radius: 9px;
-      height: 36px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: var(--text-primary);
-      transition: all 0.15s;
-    }
-
-    .mc-btn:active {
-      transform: scale(0.97);
-    }
-
-    .mc-btn.mc-talk {
-      border-color: rgba(56, 189, 248, 0.5);
-      color: #7dd3fc;
-    }
-
-    .mc-btn.mc-talk.active {
-      background: #0284c7;
-      color: #ffffff;
-      border-color: #38bdf8;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
-    }
-
-    .mc-btn.fade-stop {
-      border-color: rgba(245, 158, 11, 0.5);
-      color: #fbbf24;
-    }
-
-    .mc-btn.fade-stop.fading {
-      background: rgba(245, 158, 11, 0.25);
-      animation: pulseFade 0.7s infinite alternate;
-    }
-
-    @keyframes pulseFade {
-      from { opacity: 1; }
-      to { opacity: 0.5; }
-    }
-
-    /* 3-BAND EQUALIZER & MASTER VOLUME */
-    .eq-panel {
-      background: var(--bg-card);
-      margin: 0 10px 5px;
-      padding: 8px 10px;
-      border-radius: 13px;
-      border: 1px solid #334155;
-      flex-shrink: 0;
-    }
-
-    .eq-header {
+    .time-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .deck-controls {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .deck-controls .btn {
+      flex: 1;
+      padding: 8px 6px;
+      font-size: 0.8rem;
+    }
+
+    /* CROSSFADER */
+    .crossfader-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .cf-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 800;
       margin-bottom: 6px;
     }
 
-    .eq-title {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--text-muted);
+    .cf-slider {
+      height: 10px;
+      background: linear-gradient(90deg, var(--blue-primary), #64748b, var(--red-primary));
+      border-radius: 999px;
     }
 
-    .preset-group {
-      display: flex;
-      gap: 4px;
-    }
-
-    .preset-btn {
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: var(--text-muted);
-      font-size: 0.62rem;
-      font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .preset-btn.active {
-      border-color: var(--deck-a);
-      color: var(--deck-a);
-      background: rgba(56, 189, 248, 0.12);
-    }
-
+    /* MASTER EQ & VISUALIZER */
     .eq-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .eq-item {
+      text-align: center;
+    }
+
+    .eq-item label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .eq-item span {
+      display: block;
+      font-size: 0.72rem;
+      color: #38bdf8;
+      margin-top: 2px;
+    }
+
+    canvas#visualizer {
+      width: 100%;
+      height: 54px;
+      background: #060a12;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      display: block;
+    }
+
+    /* JINGLE PADS */
+    .jingle-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-pad {
+      background: #131d33;
+      border: 1px solid #2b3c5e;
+      font-size: 0.76rem;
+      padding: 9px 6px;
+    }
+
+    .btn-pad:hover {
+      border-color: var(--cyan-accent);
+    }
+
+    /* YOUTUBE KARAOKE SECTION */
+    .yt-search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .input-box {
+      flex: 1;
+      background: #090f1d;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .input-box:focus {
+      border-color: var(--blue-primary);
+    }
+
+    .yt-player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #04070e;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      margin-bottom: 10px;
+    }
+
+    .yt-player-wrap.theater {
+      position: fixed;
+      inset: 12px;
+      z-index: 9999;
+      aspect-ratio: auto;
+      height: calc(100vh - 24px);
+      border: 2px solid var(--red-primary);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+    }
+
+    #ytPlayer {
+      width: 100%;
+      height: 100%;
+    }
+
+    .yt-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 10px;
+    }
+
+    .yt-results {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
     }
 
-    .eq-control {
+    .yt-item {
       display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .eq-label-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.64rem;
-      font-weight: 700;
-    }
-
-    .eq-label-row span:first-child {
-      color: var(--text-muted);
-    }
-
-    .eq-val {
-      color: var(--deck-a);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .eq-val.boosted {
-      color: var(--warning);
-    }
-
-    .vol-slider {
-      accent-color: var(--success) !important;
-    }
-
-    /* PLAYLIST SECTION */
-    .playlist-header {
-      padding: 3px 14px 4px;
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    .btn-clear {
-      background: transparent;
-      border: none;
-      color: var(--danger);
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .playlist-container {
-      flex: 1;
-      overflow-y: auto;
-      padding: 0 10px 20px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 22px 16px;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      line-height: 1.5;
-      border: 2px dashed #1e293b;
-      border-radius: 12px;
-      margin-top: 4px;
-    }
-
-    .track-item {
+      gap: 10px;
       background: var(--bg-card);
-      border: 1px solid #273549;
-      border-radius: 11px;
-      padding: 7px 9px;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px;
     }
 
-    .track-item.on-a {
-      border-left: 4px solid var(--deck-a);
-      background: #17283d;
+    .yt-item img {
+      width: 72px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #000;
     }
 
-    .track-item.on-b {
-      border-left: 4px solid var(--deck-b);
-      background: #2b211d;
-    }
-
-    .track-item.on-both {
-      border-left: 4px solid #a855f7;
-    }
-
-    .track-info {
+    .yt-item-info {
       flex: 1;
       min-width: 0;
-      cursor: pointer;
     }
 
-    .track-num {
-      font-size: 0.64rem;
-      color: var(--text-muted);
+    .yt-item-title {
+      font-size: 0.82rem;
       font-weight: 700;
-      margin-bottom: 1px;
-    }
-
-    .badge-a { color: var(--deck-a); }
-    .badge-b { color: var(--deck-b); }
-
-    .track-name {
-      font-size: 0.84rem;
-      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .track-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
+    .yt-item-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
     }
 
-    .act-btn {
-      min-width: 30px;
-      height: 30px;
-      padding: 0 6px;
-      border-radius: 7px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: var(--text-primary);
-      font-size: 0.74rem;
+    /* PLAYLIST QUEUE */
+    .playlist-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .queue-list {
+      max-height: 310px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
+
+    .queue-item.playing {
+      border-color: var(--blue-primary);
+      background: rgba(59, 130, 246, 0.14);
+    }
+
+    .queue-name {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+
+    .queue-tag {
+      font-size: 0.68rem;
       font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+    }
+
+    .queue-tag.yt {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border-color);
+      background: #0f172a;
+      color: var(--text-main);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
-    .act-btn:disabled {
-      opacity: 0.25;
-      cursor: not-allowed;
+    .mini-btn:hover {
+      background: var(--blue-primary);
     }
 
-    .act-btn.load-a { color: var(--deck-a); border-color: rgba(56, 189, 248, 0.4); }
-    .act-btn.load-b { color: var(--deck-b); border-color: rgba(251, 146, 60, 0.4); }
-    .act-btn.reff-mini { color: #d8b4fe; border-color: rgba(168, 85, 247, 0.35); }
-    .act-btn.del { color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
+    .mini-btn.del:hover {
+      background: var(--red-primary);
+    }
 
-    @media (max-width: 400px) {
-      .eq-grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 6px 12px;
-      }
+    .close-theater-btn {
+      display: none;
+      position: fixed;
+      top: 22px;
+      right: 22px;
+      z-index: 10000;
+    }
+
+    .yt-player-wrap.theater + .close-theater-btn {
+      display: inline-flex;
     }
   </style>
 </head>
 <body>
 
-<div class="app-container">
-  <!-- HEADER -->
-  <header>
-    <div class="brand-wrap">
-      <div class="brand">🎛️ Pocket<span>DJ</span></div>
-      <span id="wakeBadge" class="wake-badge">LAYAR: NORMAL</span>
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <img
+        src="icon-pocketdj.png"
+        alt="PocketDJ Logo"
+        class="brand-logo"
+        onerror="this.style.display='none'"
+      />
+      <div class="brand-title">
+        <h1>POCKET DJ PRO</h1>
+        <p>Event Playlist Deck &amp; Online Karaoke Controller</p>
+      </div>
     </div>
-    <div class="header-actions">
-      <button id="viewModeBtn" class="view-toggle" onclick="toggleDeckView()">2 DECK</button>
-      <button class="btn-add" onclick="document.getElementById('fileInput').click()">+ MP3</button>
+
+    <div class="status-bar">
+      <div id="wakeBadge" class="badge">
+        <span class="dot"></span>
+        <span id="wakeText">Screen Wake: Menunggu Sentuhan</span>
+      </div>
+      <div id="audioBadge" class="badge">
+        <span class="dot"></span>
+        <span id="audioText">Audio Engine: Siap</span>
+      </div>
     </div>
-    <input type="file" id="fileInput" accept="audio/*" multiple hidden>
   </header>
 
-  <!-- GLOBAL STATUS & VISUALIZER -->
-  <div class="top-status-bar">
-    <div class="pill-group">
-      <button id="autoFadeBtn" class="mode-pill" onclick="toggleAutoFade()">FADE: ON</button>
-      <button id="autoNextBtn" class="mode-pill" onclick="toggleAutoNext()">NEXT: ON</button>
-      <span id="totalTracksLabel" style="font-size:0.66rem; color:var(--text-muted); font-weight:700;">0 LAGU</span>
+  <div class="main-grid">
+    <!-- KOLOM KIRI: DECK DJ, MIXER EQ, & PLAYLIST -->
+    <div>
+      <!-- KONTROL UTAMA ACARA -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>🎛️ Kontrol Utama &amp; Darurat MC</h2>
+          <span style="font-size:0.75rem;color:var(--text-muted)">Shortcut: [T] Talkover | [F] Fade Stop</span>
+        </div>
+
+        <div class="master-actions">
+          <button id="btnTalkover" class="btn btn-talkover" onclick="toggleTalkover()">
+            🎙️ MC TALKOVER (Duck)
+          </button>
+          <button id="btnFadeStop" class="btn btn-red" onclick="fadeStopAll()">
+            ⏹️ FADE STOP (2.5s)
+          </button>
+          <button id="btnAutoMix" class="btn btn-automix active" onclick="toggleAutoMix()">
+            🔁 AUTO-NEXT: ON
+          </button>
+          <button id="btnNextQueue" class="btn btn-blue" onclick="playNextFromQueue()">
+            ⏭️ NEXT ANTREAN
+          </button>
+        </div>
+
+        <!-- DUAL DECK A & B -->
+        <div class="decks-grid">
+          <!-- DECK A -->
+          <div class="deck deck-a">
+            <div class="deck-badge">
+              <span>DECK A (BIRU)</span>
+              <span id="statusA">IDLE</span>
+            </div>
+            <div id="titleA" class="track-title">Belum ada lagu dimuat</div>
+            <div class="progress-wrap">
+              <input type="range" id="seekA" min="0" max="100" value="0" step="0.1" />
+              <div class="time-row">
+                <span id="curTimeA">00:00</span>
+                <span id="durTimeA">00:00</span>
+              </div>
+            </div>
+            <div class="deck-controls">
+              <button class="btn btn-blue" onclick="togglePlay('A')">▶️ / ⏸️</button>
+              <button class="btn" onclick="restartDeck('A')">⏮️ Awal</button>
+              <button id="vocalBtnA" class="btn" onclick="toggleVocalCut('A')" title="Kurangi vokal tengah untuk karaoke MP3">🎤 Karaoke</button>
+            </div>
+            <audio id="audioA" preload="auto"></audio>
+          </div>
+
+          <!-- DECK B -->
+          <div class="deck deck-b">
+            <div class="deck-badge">
+              <span>DECK B (MERAH)</span>
+              <span id="statusB">IDLE</span>
+            </div>
+            <div id="titleB" class="track-title">Belum ada lagu dimuat</div>
+            <div class="progress-wrap">
+              <input type="range" id="seekB" min="0" max="100" value="0" step="0.1" />
+              <div class="time-row">
+                <span id="curTimeB">00:00</span>
+                <span id="durTimeB">00:00</span>
+              </div>
+            </div>
+            <div class="deck-controls">
+              <button class="btn btn-red" onclick="togglePlay('B')">▶️ / ⏸️</button>
+              <button class="btn" onclick="restartDeck('B')">⏮️ Awal</button>
+              <button id="vocalBtnB" class="btn" onclick="toggleVocalCut('B')" title="Kurangi vokal tengah untuk karaoke MP3">🎤 Karaoke</button>
+            </div>
+            <audio id="audioB" preload="auto"></audio>
+          </div>
+        </div>
+
+        <!-- CROSSFADER -->
+        <div class="crossfader-box">
+          <div class="cf-labels">
+            <span style="color:#60a5fa">◀ DECK A (100%)</span>
+            <span id="cfValText" style="color:var(--text-muted)">CENTER (50 / 50)</span>
+            <span style="color:#f87171">DECK B (100%) ▶</span>
+          </div>
+          <input type="range" id="crossfader" class="cf-slider" min="0" max="1" step="0.01" value="0.5" />
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="mini-btn" style="flex:1" onclick="glideCrossfader(0)">Auto-Fade ke A</button>
+            <button class="mini-btn" style="flex:1" onclick="glideCrossfader(0.5)">Center</button>
+            <button class="mini-btn" style="flex:1" onclick="glideCrossfader(1)">Auto-Fade ke B</button>
+          </div>
+        </div>
+
+        <!-- MASTER EQ 3-BAND & VOLUME -->
+        <div class="eq-grid">
+          <div class="eq-item">
+            <label>LOW (BASS)</label>
+            <input type="range" id="eqLow" min="-12" max="12" value="0" step="1" />
+            <span id="eqLowVal">0 dB</span>
+          </div>
+          <div class="eq-item">
+            <label>MID (VOKAL)</label>
+            <input type="range" id="eqMid" min="-12" max="12" value="0" step="1" />
+            <span id="eqMidVal">0 dB</span>
+          </div>
+          <div class="eq-item">
+            <label>HIGH (TREBLE)</label>
+            <input type="range" id="eqHigh" min="-12" max="12" value="0" step="1" />
+            <span id="eqHighVal">0 dB</span>
+          </div>
+          <div class="eq-item">
+            <label>MASTER VOL</label>
+            <input type="range" id="masterVol" min="0" max="1.2" value="1" step="0.02" />
+            <span id="masterVolVal">100%</span>
+          </div>
+        </div>
+
+        <!-- SPECTRUM VISUALIZER -->
+        <canvas id="visualizer" width="600" height="54"></canvas>
+
+        <!-- JINGLE / SFX PADS (0ms LATENCY SYNTH) -->
+        <div class="jingle-grid">
+          <button class="btn btn-pad" onclick="playSynthSfx('chime')">🔔 Bell / Ding</button>
+          <button class="btn btn-pad" onclick="playSynthSfx('fanfare')">🎺 Fanfare Intro</button>
+          <button class="btn btn-pad" onclick="playSynthSfx('drumroll')">🥁 Drum Hit</button>
+          <button class="btn btn-pad" onclick="resetEQ()">🔄 Reset EQ</button>
+        </div>
+      </div>
+
+      <!-- ANTREAN PLAYLIST LOKAL & YOUTUBE -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>📋 Antrean Playlist Acara (<span id="queueCount">0</span>)</h2>
+          <button class="mini-btn del" onclick="clearQueue()">Hapus Semua</button>
+        </div>
+
+        <div class="playlist-toolbar">
+          <label class="btn btn-blue" style="cursor:pointer;">
+            📂 Tambah File Audio (MP3/WAV)
+            <input type="file" id="fileInput" accept="audio/*" multiple hidden />
+          </label>
+          <button class="btn" onclick="exportPlaylistJSON()">💾 Simpan Backup</button>
+          <label class="btn" style="cursor:pointer;">
+            📥 Muat Backup
+            <input type="file" id="importJsonInput" accept=".json" hidden />
+          </label>
+        </div>
+
+        <div id="queueList" class="queue-list">
+          <div style="text-align:center;color:var(--text-muted);padding:18px;font-size:0.84rem;">
+            Belum ada lagu di antrean. Tambahkan file audio lokal dari laptop/HP atau cari lagu karaoke dari YouTube di panel sebelah.
+          </div>
+        </div>
+      </div>
     </div>
-    <canvas id="visualizerCanvas" width="180" height="40"></canvas>
+
+    <!-- KOLOM KANAN: YOUTUBE ONLINE KARAOKE & SEARCH -->
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <h2>🎤 YouTube Online &amp; Karaoke Deck</h2>
+          <span style="font-size:0.75rem;color:#f87171;font-weight:700;">LIVE ONLINE</span>
+        </div>
+
+        <div class="yt-search-row">
+          <input
+            type="text"
+            id="ytSearchInput"
+            class="input-box"
+            placeholder="Ketik judul lagu karaoke / paste link YouTube..."
+            onkeydown="if(event.key==='Enter') handleYoutubeSearch()"
+          />
+          <button class="btn btn-red" onclick="handleYoutubeSearch()">🔍 Cari / Muat</button>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <button class="mini-btn" onclick="quickKaraokeAppend()">+ Tambah Kata "Karaoke"</button>
+          <button class="mini-btn" onclick="openYoutubeExternal()">↗ Buka Tab YouTube</button>
+          <button class="mini-btn" onclick="toggleTheaterMode()">🖥️ Layar Penuh Lirik</button>
+        </div>
+
+        <!-- YOUTUBE PLAYER -->
+        <div id="ytPlayerWrap" class="yt-player-wrap">
+          <div id="ytPlayer"></div>
+        </div>
+        <button class="btn btn-red close-theater-btn" onclick="toggleTheaterMode()">✖ Tutup Layar Penuh</button>
+
+        <div class="yt-controls-bar">
+          <div style="display:flex;gap:6px;">
+            <button class="mini-btn" onclick="ytControl('play')">▶️ Play YT</button>
+            <button class="mini-btn" onclick="ytControl('pause')">⏸️ Pause YT</button>
+            <button class="mini-btn" onclick="ytControl('restart')">⏮️ Ulang</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex:1;max-width:190px;">
+            <span style="font-size:0.75rem;color:var(--text-muted)">Vol YT:</span>
+            <input type="range" id="ytVolSlider" min="0" max="100" value="85" />
+          </div>
+        </div>
+
+        <!-- HASIL PENCARIAN YOUTUBE -->
+        <div style="font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-bottom:6px;">
+          Hasil Pencarian / Cepat Muat:
+        </div>
+        <div id="ytResults" class="yt-results">
+          <div style="text-align:center;color:var(--text-muted);padding:16px;font-size:0.8rem;">
+            Ketik judul lagu lalu klik <b>Cari / Muat</b>, atau tempel langsung link YouTube untuk memutar karaoke.
+          </div>
+        </div>
+      </div>
+
+      <!-- CATATAN KONEKSI MIXER & ZOOM -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>🔌 Checklist Jalur Kabel Acara</h2>
+        </div>
+        <ul style="font-size:0.82rem;color:var(--text-muted);line-height:1.65;padding-left:18px;">
+          <li><strong style="color:var(--text-main)">Output Laptop/HP:</strong> Gunakan kabel langsung ke channel Line-In di Mixer (matikan Bluetooth).</li>
+          <li><strong style="color:var(--text-main)">Audio ke Zoom:</strong> Ambil dari jalur <b>AUX Send</b> mixer agar suara bersih tanpa feedback.</li>
+          <li><strong style="color:var(--text-main)">Suara dari Zoom:</strong> Masukkan ke channel terpisah di mixer agar volumenya bisa diatur mandiri.</li>
+          <li><strong style="color:var(--text-main)">Auto-Switch Audio:</strong> Saat YouTube diputar, Deck lokal otomatis terjeda agar suara tidak bertabrakan.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
-  <!-- DUAL DECK SECTION (DECK A & DECK B) -->
-  <div class="decks-wrapper" id="decksWrapper">
-    <!-- DECK A -->
-    <section class="deck-card deck-a focused" id="deckCardA" onclick="setFocusedDeck('A')">
-      <div class="deck-head">
-        <span class="deck-tag-a">DECK A</span>
-        <div class="deck-time"><span id="elapsedA">00:00</span> / <span id="remA">-00:00</span></div>
-      </div>
-      <div class="deck-title" id="titleA">Kosong (Pilih lagu)</div>
-      <input type="range" class="seek-slider" id="seekA" value="0" min="0" max="100" step="0.1">
-      <div class="deck-transport">
-        <button class="d-btn" onclick="prevTrack('A', event)">⏮</button>
-        <button class="d-btn play-btn" id="playBtnA" onclick="togglePlay('A', event)">▶</button>
-        <button class="d-btn" onclick="nextTrack('A', event)">⏭</button>
-        <button class="d-btn reff-btn" title="Cek Reff 35%" onclick="jumpReff('A', event)">⚡</button>
-      </div>
-      <div class="tempo-row">
-        <span class="tempo-label" onclick="resetTempo('A', event)" title="Tap untuk reset 0%">BPM</span>
-        <input type="range" id="tempoA" min="0.85" max="1.15" step="0.01" value="1.00" oninput="setTempo('A', this.value)">
-        <span class="tempo-val" id="tempoValA" onclick="resetTempo('A', event)">0%</span>
-      </div>
-    </section>
+  <!-- YOUTUBE IFRAME API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
 
-    <!-- DECK B -->
-    <section class="deck-card deck-b" id="deckCardB" onclick="setFocusedDeck('B')">
-      <div class="deck-head">
-        <span class="deck-tag-b">DECK B</span>
-        <div class="deck-time"><span id="elapsedB">00:00</span> / <span id="remB">-00:00</span></div>
-      </div>
-      <div class="deck-title" id="titleB">Kosong (Pilih lagu)</div>
-      <input type="range" class="seek-slider" id="seekB" value="0" min="0" max="100" step="0.1">
-      <div class="deck-transport">
-        <button class="d-btn" onclick="prevTrack('B', event)">⏮</button>
-        <button class="d-btn play-btn" id="playBtnB" onclick="togglePlay('B', event)">▶</button>
-        <button class="d-btn" onclick="nextTrack('B', event)">⏭</button>
-        <button class="d-btn reff-btn" title="Cek Reff 35%" onclick="jumpReff('B', event)">⚡</button>
-      </div>
-      <div class="tempo-row">
-        <span class="tempo-label" onclick="resetTempo('B', event)" title="Tap untuk reset 0%">BPM</span>
-        <input type="range" id="tempoB" min="0.85" max="1.15" step="0.01" value="1.00" oninput="setTempo('B', this.value)">
-        <span class="tempo-val" id="tempoValB" onclick="resetTempo('B', event)">0%</span>
-      </div>
-    </section>
-  </div>
-
-  <!-- CROSSFADER & RESPON CEPAT MC -->
-  <section class="mixer-strip">
-    <div class="xfader-row">
-      <button class="xf-jump a" onclick="snapCrossfader(-1)">DECK A</button>
-      <input type="range" class="xfader-slider" id="crossfader" min="-1" max="1" step="0.02" value="0">
-      <button class="xf-jump" onclick="snapCrossfader(0)">MID</button>
-      <button class="xf-jump b" onclick="snapCrossfader(1)">DECK B</button>
-    </div>
-
-    <div class="mc-action-row">
-      <button class="mc-btn mc-talk" id="mcTalkBtn" onclick="toggleMcTalk()">
-        🎤 MC TALK (DUCK + VOKAL)
-      </button>
-      <button class="mc-btn fade-stop" id="fadeStopBtn" onclick="triggerFadeStop()">
-        🔉 FADE STOP (MC)
-      </button>
-    </div>
-  </section>
-
-  <!-- MIXER & 3-BAND EQUALIZER -->
-  <section class="eq-panel">
-    <div class="eq-header">
-      <span class="eq-title">🎚️ MASTER EQ & VOLUME</span>
-      <div class="preset-group">
-        <button class="preset-btn active" id="pre-flat" onclick="applyPreset('flat')">FLAT</button>
-        <button class="preset-btn" id="pre-bass" onclick="applyPreset('bass')">BASS+</button>
-        <button class="preset-btn" id="pre-mc" onclick="applyPreset('mc')">MC/VOKAL</button>
-      </div>
-    </div>
-
-    <div class="eq-grid">
-      <div class="eq-control">
-        <div class="eq-label-row">
-          <span>VOL</span>
-          <span class="eq-val" id="volVal">100%</span>
-        </div>
-        <input type="range" class="vol-slider" id="volSlider" min="0" max="130" value="100" step="1">
-      </div>
-
-      <div class="eq-control">
-        <div class="eq-label-row">
-          <span>BASS</span>
-          <span class="eq-val" id="bassVal">0 dB</span>
-        </div>
-        <input type="range" id="bassSlider" min="-12" max="15" value="0" step="1">
-      </div>
-
-      <div class="eq-control">
-        <div class="eq-label-row">
-          <span>MID</span>
-          <span class="eq-val" id="midVal">0 dB</span>
-        </div>
-        <input type="range" id="midSlider" min="-12" max="12" value="0" step="1">
-      </div>
-
-      <div class="eq-control">
-        <div class="eq-label-row">
-          <span>TREBLE</span>
-          <span class="eq-val" id="trebleVal">0 dB</span>
-        </div>
-        <input type="range" id="trebleSlider" min="-12" max="15" value="0" step="1">
-      </div>
-    </div>
-  </section>
-
-  <!-- PLAYLIST QUEUE -->
-  <div class="playlist-header">
-    <span>PLAYLIST (MUAT KE <b>A</b> / <b>B</b> • ⚡ REFF)</span>
-    <button class="btn-clear" onclick="clearPlaylist()">Hapus Semua</button>
-  </div>
-
-  <div class="playlist-container" id="playlistContainer">
-    <div class="empty-state">
-      Tekan <b>+ MP3</b> di pojok kanan atas untuk memasukkan lagu.<br>
-      Gunakan tombol <b>A</b> atau <b>B</b> di setiap lagu untuk menaruhnya ke Deck A atau Deck B, lalu geser <b>Crossfader</b> di tengah untuk transisi DJ!
-    </div>
-  </div>
-</div>
-
-<!-- DUAL AUDIO ELEMENTS -->
-<audio id="audioA"></audio>
-<audio id="audioB"></audio>
-
-<script>
-  const fileInput = document.getElementById('fileInput');
-  const playlistContainer = document.getElementById('playlistContainer');
-  const totalTracksLabel = document.getElementById('totalTracksLabel');
-  const autoNextBtn = document.getElementById('autoNextBtn');
-  const autoFadeBtn = document.getElementById('autoFadeBtn');
-  const fadeStopBtn = document.getElementById('fadeStopBtn');
-  const mcTalkBtn = document.getElementById('mcTalkBtn');
-  const crossfader = document.getElementById('crossfader');
-  const wakeBadge = document.getElementById('wakeBadge');
-  const decksWrapper = document.getElementById('decksWrapper');
-  const viewModeBtn = document.getElementById('viewModeBtn');
-  const canvas = document.getElementById('visualizerCanvas');
-  const canvasCtx = canvas.getContext('2d');
-
-  // EQ Elements
-  const volSlider = document.getElementById('volSlider');
-  const bassSlider = document.getElementById('bassSlider');
-  const midSlider = document.getElementById('midSlider');
-  const trebleSlider = document.getElementById('trebleSlider');
-  const volVal = document.getElementById('volVal');
-  const bassVal = document.getElementById('bassVal');
-  const midVal = document.getElementById('midVal');
-  const trebleVal = document.getElementById('trebleVal');
-
-  let playlist = []; // { id, name, url }
-  let focusedDeck = 'A';
-  let isSingleView = false;
-  let autoNext = true;
-  let autoFade = true;
-  let isFadingOut = false;
-  let isMcTalkActive = false;
-  let savedEqBeforeMc = { bass: 0, mid: 0, treble: 0, preset: 'pre-flat' };
-  let wakeLock = null;
-
-  // State per Deck
-  const decks = {
-    A: {
-      audio: document.getElementById('audioA'),
-      trackId: null,
-      titleEl: document.getElementById('titleA'),
-      seekEl: document.getElementById('seekA'),
-      elapsedEl: document.getElementById('elapsedA'),
-      remEl: document.getElementById('remA'),
-      playBtn: document.getElementById('playBtnA'),
-      tempoSlider: document.getElementById('tempoA'),
-      tempoVal: document.getElementById('tempoValA'),
-      cardEl: document.getElementById('deckCardA'),
-      fadeGain: null,
-      xfadeGain: null,
-      autoFadeTriggered: false
-    },
-    B: {
-      audio: document.getElementById('audioB'),
-      trackId: null,
-      titleEl: document.getElementById('titleB'),
-      seekEl: document.getElementById('seekB'),
-      elapsedEl: document.getElementById('elapsedB'),
-      remEl: document.getElementById('remB'),
-      playBtn: document.getElementById('playBtnB'),
-      tempoSlider: document.getElementById('tempoB'),
-      tempoVal: document.getElementById('tempoValB'),
-      cardEl: document.getElementById('deckCardB'),
-      fadeGain: null,
-      xfadeGain: null,
-      autoFadeTriggered: false
-    }
-  };
-
-  // Web Audio Nodes
-  let audioCtx = null;
-  let masterBus = null;
-  let bassFilter = null;
-  let midFilter = null;
-  let trebleFilter = null;
-  let mcDuckGain = null;
-  let masterGain = null;
-  let analyser = null;
-  let isAudioEngineReady = false;
-
-  // Screen Wake Lock
-  async function updateWakeLockState() {
-    const anyPlaying = !decks.A.audio.paused || !decks.B.audio.paused;
-    if (anyPlaying) {
-      if ('wakeLock' in navigator && !wakeLock) {
-        try {
+  <script>
+    /* =========================================================
+       1. SCREEN WAKE LOCK (MENJAGA LAYAR TETAP MENYALA)
+    ========================================================= */
+    let wakeLock = null;
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
           wakeLock = await navigator.wakeLock.request('screen');
-          wakeBadge.textContent = '🔆 LAYAR ON';
-          wakeBadge.classList.add('active');
+          document.getElementById('wakeBadge').classList.add('active');
+          document.getElementById('wakeText').textContent = 'Screen Wake: AKTIF';
           wakeLock.addEventListener('release', () => {
-            wakeLock = null;
-            wakeBadge.textContent = 'LAYAR: NORMAL';
-            wakeBadge.classList.remove('active');
+            document.getElementById('wakeBadge').classList.remove('active');
+            document.getElementById('wakeText').textContent = 'Screen Wake: Terlepas';
           });
-        } catch (e) {}
+        } else {
+          document.getElementById('wakeText').textContent = 'Screen Wake: Tidak Didukung Browser';
+        }
+      } catch (err) {
+        console.warn('WakeLock info:', err);
       }
-    } else if (wakeLock) {
-      wakeLock.release().then(() => { wakeLock = null; });
     }
-  }
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') updateWakeLockState();
-  });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') requestWakeLock();
+    });
 
-  // Init Dual-Deck Web Audio Engine
-  function initAudioEngine() {
-    if (!isAudioEngineReady) {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AudioContextClass();
+    /* =========================================================
+       2. WEB AUDIO API ENGINE (DECK A/B, EQ 3-BAND, DUCKING, VOCAL CUT)
+    ========================================================= */
+    let audioCtx = null;
+    let isAudioInit = false;
 
-      masterBus = audioCtx.createGain();
-      masterBus.gain.value = 1.0;
+    const audioA = document.getElementById('audioA');
+    const audioB = document.getElementById('audioB');
 
-      // Setup Deck A & Deck B Chains
-      ['A', 'B'].forEach(key => {
-        const d = decks[key];
-        const src = audioCtx.createMediaElementSource(d.audio);
-        d.fadeGain = audioCtx.createGain();
-        d.fadeGain.gain.value = 1.0;
+    let nodes = {
+      gainA: null,
+      gainB: null,
+      vocalCutA: null,
+      vocalCutB: null,
+      eqLow: null,
+      eqMid: null,
+      eqHigh: null,
+      duckGain: null,
+      masterGain: null,
+      analyser: null
+    };
 
-        d.xfadeGain = audioCtx.createGain();
-        d.xfadeGain.gain.value = 1.0;
+    function createVocalRemoverChain(ctx, sourceNode, destinationNode) {
+      // Jalur Normal (Stereo)
+      const normalGain = ctx.createGain();
+      normalGain.gain.value = 1;
 
-        src.connect(d.fadeGain).connect(d.xfadeGain).connect(masterBus);
-      });
+      // Jalur Karaoke (Invert Right channel & sum with Left + Bass Keep)
+      const karaokeGain = ctx.createGain();
+      karaokeGain.gain.value = 0;
 
-      // Master EQ & Dynamics
-      bassFilter = audioCtx.createBiquadFilter();
-      bassFilter.type = 'lowshelf';
-      bassFilter.frequency.value = 120;
-      bassFilter.gain.value = parseFloat(bassSlider.value);
+      const splitter = ctx.createChannelSplitter(2);
+      const invertR = ctx.createGain();
+      invertR.gain.value = -1;
 
-      midFilter = audioCtx.createBiquadFilter();
-      midFilter.type = 'peaking';
-      midFilter.frequency.value = 1000;
-      midFilter.Q.value = 1.0;
-      midFilter.gain.value = parseFloat(midSlider.value);
+      const sumMono = ctx.createGain();
+      const merger = ctx.createChannelMerger(2);
 
-      trebleFilter = audioCtx.createBiquadFilter();
-      trebleFilter.type = 'highshelf';
-      trebleFilter.frequency.value = 6000;
-      trebleFilter.gain.value = parseFloat(trebleSlider.value);
+      // Pertahankan bass (< 160Hz) agar musik karaoke tetap bertenaga
+      const bassKeep = ctx.createBiquadFilter();
+      bassKeep.type = 'lowpass';
+      bassKeep.frequency.value = 160;
 
-      mcDuckGain = audioCtx.createGain();
-      mcDuckGain.gain.value = 1.0;
+      sourceNode.connect(normalGain);
+      normalGain.connect(destinationNode);
 
-      masterGain = audioCtx.createGain();
-      masterGain.gain.value = parseFloat(volSlider.value) / 100;
+      sourceNode.connect(splitter);
+      splitter.connect(sumMono, 0);
+      splitter.connect(invertR, 1);
+      invertR.connect(sumMono);
 
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 64;
+      sumMono.connect(merger, 0, 0);
+      sumMono.connect(merger, 0, 1);
+      merger.connect(karaokeGain);
 
-      masterBus
-        .connect(bassFilter)
-        .connect(midFilter)
-        .connect(trebleFilter)
-        .connect(mcDuckGain)
-        .connect(masterGain)
-        .connect(analyser)
-        .connect(audioCtx.destination);
+      sourceNode.connect(bassKeep);
+      bassKeep.connect(karaokeGain);
 
-      isAudioEngineReady = true;
-      applyCrossfader();
+      karaokeGain.connect(destinationNode);
+
+      return {
+        active: false,
+        toggle() {
+          this.active = !this.active;
+          const now = ctx.currentTime;
+          normalGain.gain.setTargetAtTime(this.active ? 0 : 1, now, 0.05);
+          karaokeGain.gain.setTargetAtTime(this.active ? 1.15 : 0, now, 0.05);
+          return this.active;
+        }
+      };
+    }
+
+    function initAudioEngine() {
+      if (isAudioInit) {
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return;
+      }
+
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+
+      const srcA = audioCtx.createMediaElementSource(audioA);
+      const srcB = audioCtx.createMediaElementSource(audioB);
+
+      nodes.gainA = audioCtx.createGain();
+      nodes.gainB = audioCtx.createGain();
+
+      nodes.vocalCutA = createVocalRemoverChain(audioCtx, srcA, nodes.gainA);
+      nodes.vocalCutB = createVocalRemoverChain(audioCtx, srcB, nodes.gainB);
+
+      // Master 3-Band EQ
+      nodes.eqLow = audioCtx.createBiquadFilter();
+      nodes.eqLow.type = 'lowshelf';
+      nodes.eqLow.frequency.value = 250;
+
+      nodes.eqMid = audioCtx.createBiquadFilter();
+      nodes.eqMid.type = 'peaking';
+      nodes.eqMid.frequency.value = 1200;
+      nodes.eqMid.Q.value = 1.0;
+
+      nodes.eqHigh = audioCtx.createBiquadFilter();
+      nodes.eqHigh.type = 'highshelf';
+      nodes.eqHigh.frequency.value = 4000;
+
+      nodes.duckGain = audioCtx.createGain();
+      nodes.duckGain.gain.value = 1.0;
+
+      nodes.masterGain = audioCtx.createGain();
+      nodes.masterGain.gain.value = parseFloat(document.getElementById('masterVol').value);
+
+      nodes.analyser = audioCtx.createAnalyser();
+      nodes.analyser.fftSize = 128;
+
+      // Routing Graph
+      nodes.gainA.connect(nodes.eqLow);
+      nodes.gainB.connect(nodes.eqLow);
+      nodes.eqLow.connect(nodes.eqMid);
+      nodes.eqMid.connect(nodes.eqHigh);
+      nodes.eqHigh.connect(nodes.duckGain);
+      nodes.duckGain.connect(nodes.masterGain);
+      nodes.masterGain.connect(nodes.analyser);
+      nodes.analyser.connect(audioCtx.destination);
+
+      isAudioInit = true;
+      updateCrossfader(parseFloat(document.getElementById('crossfader').value));
+
+      document.getElementById('audioBadge').classList.add('active');
+      document.getElementById('audioText').textContent = 'Audio Engine: AKTIF (WebAudio)';
+      requestWakeLock();
       drawVisualizer();
     }
 
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume();
+    document.body.addEventListener('click', () => {
+      if (!isAudioInit) initAudioEngine();
+      if (!wakeLock) requestWakeLock();
+    }, { once: true });
+
+    /* =========================================================
+       3. DECK CONTROLS, CROSSFADER & AUTO-MIX
+    ========================================================= */
+    let queue = [];
+    let currentQueueIndex = -1;
+    let autoMixEnabled = true;
+    let isTalkoverActive = false;
+    let autoCrossfading = false;
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '00:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
-  }
 
-  function drawVisualizer() {
-    requestAnimationFrame(drawVisualizer);
-    if (!analyser) return;
+    function updateCrossfader(val) {
+      const cfSlider = document.getElementById('crossfader');
+      cfSlider.value = val;
+      const pctB = Math.round(val * 100);
+      const pctA = 100 - pctB;
+      document.getElementById('cfValText').textContent =
+        val === 0.5 ? 'CENTER (50 / 50)' : `A: ${pctA}% | B: ${pctB}%`;
 
-    const dataArray = new Uint8Array(analyser.frequencyBinCount);
-    analyser.getByteFrequencyData(dataArray);
-    canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
-
-    const bars = 20;
-    const barWidth = (canvas.width / bars) - 2;
-    for (let i = 0; i < bars; i++) {
-      const val = dataArray[i] || 0;
-      const barHeight = Math.max(3, (val / 255) * (canvas.height - 4));
-      const x = i * (barWidth + 2) + 1;
-      const y = canvas.height - barHeight;
-      canvasCtx.fillStyle = val > 180 ? '#f59e0b' : '#38bdf8';
-      canvasCtx.fillRect(x, y, barWidth, barHeight);
-    }
-  }
-
-  // CROSSFADER LOGIC (Center = 100% A + 100% B)
-  function applyCrossfader() {
-    const x = parseFloat(crossfader.value); // -1 (A) to +1 (B)
-    const gainA = x <= 0 ? 1.0 : Math.max(0, 1.0 - x);
-    const gainB = x >= 0 ? 1.0 : Math.max(0, 1.0 + x);
-
-    if (isAudioEngineReady && audioCtx) {
-      const now = audioCtx.currentTime;
-      decks.A.xfadeGain.gain.setTargetAtTime(gainA, now, 0.015);
-      decks.B.xfadeGain.gain.setTargetAtTime(gainB, now, 0.015);
-    }
-  }
-
-  function snapCrossfader(val) {
-    initAudioEngine();
-    crossfader.value = val;
-    applyCrossfader();
-    if (val === -1) setFocusedDeck('A');
-    if (val === 1) setFocusedDeck('B');
-  }
-
-  crossfader.addEventListener('input', () => {
-    initAudioEngine();
-    applyCrossfader();
-  });
-
-  // RESPON CEPAT MC #1: MC TALKOVER (Ducking + Auto EQ Vokal)
-  function toggleMcTalk() {
-    initAudioEngine();
-    const now = audioCtx.currentTime;
-
-    if (!isMcTalkActive) {
-      // Simpan EQ sebelum MC bicara
-      const activePre = document.querySelector('.preset-btn.active');
-      savedEqBeforeMc = {
-        bass: parseFloat(bassSlider.value),
-        mid: parseFloat(midSlider.value),
-        treble: parseFloat(trebleSlider.value),
-        presetId: activePre ? activePre.id : null
-      };
-
-      isMcTalkActive = true;
-      mcTalkBtn.classList.add('active');
-      mcTalkBtn.textContent = '🎤 MC ON (TAP BALIK)';
-
-      // Turunkan volume musik perlahan ke 18% agar tidak menabrak suara MC
-      mcDuckGain.gain.cancelScheduledValues(now);
-      mcDuckGain.gain.setValueAtTime(mcDuckGain.gain.value, now);
-      mcDuckGain.gain.linearRampToValueAtTime(0.18, now + 0.75);
-
-      // Otomatis aktifkan preset MC/Vokal agar bass tidak berdengung
-      applyPreset('mc');
-    } else {
-      isMcTalkActive = false;
-      mcTalkBtn.classList.remove('active');
-      mcTalkBtn.textContent = '🎤 MC TALK (DUCK + VOKAL)';
-
-      // Naikkan kembali volume musik secara halus
-      mcDuckGain.gain.cancelScheduledValues(now);
-      mcDuckGain.gain.setValueAtTime(mcDuckGain.gain.value, now);
-      mcDuckGain.gain.linearRampToValueAtTime(1.0, now + 0.9);
-
-      // Kembalikan EQ semula
-      clearPresetActive();
-      bassSlider.value = savedEqBeforeMc.bass;
-      midSlider.value = savedEqBeforeMc.mid;
-      trebleSlider.value = savedEqBeforeMc.treble;
-      if (savedEqBeforeMc.presetId) {
-        const el = document.getElementById(savedEqBeforeMc.presetId);
-        if (el) el.classList.add('active');
+      if (isAudioInit) {
+        // Equal-power crossfade curve
+        const gainAVal = Math.cos(val * 0.5 * Math.PI);
+        const gainBVal = Math.cos((1.0 - val) * 0.5 * Math.PI);
+        nodes.gainA.gain.setTargetAtTime(gainAVal, audioCtx.currentTime, 0.02);
+        nodes.gainB.gain.setTargetAtTime(gainBVal, audioCtx.currentTime, 0.02);
       }
-      updateAudioParams();
     }
-  }
 
-  // RESPON CEPAT MC #2: FADE STOP (Turun perlahan lalu Pause semua deck aktif)
-  function resetFadeGainInstant(deckKey = null) {
-    isFadingOut = false;
-    fadeStopBtn.classList.remove('fading');
-    fadeStopBtn.textContent = '🔉 FADE STOP (MC)';
-
-    const keys = deckKey ? [deckKey] : ['A', 'B'];
-    keys.forEach(k => {
-      const d = decks[k];
-      if (isAudioEngineReady && d.fadeGain && audioCtx) {
-        d.fadeGain.gain.cancelScheduledValues(audioCtx.currentTime);
-        d.fadeGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
-      }
-    });
-  }
-
-  function triggerFadeStop() {
-    const playingKeys = ['A', 'B'].filter(k => !decks[k].audio.paused);
-    if (!playingKeys.length || isFadingOut) return;
-    initAudioEngine();
-
-    isFadingOut = true;
-    fadeStopBtn.classList.add('fading');
-    fadeStopBtn.textContent = '⏳ FADING OUT...';
-
-    const now = audioCtx.currentTime;
-    playingKeys.forEach(k => {
-      const fg = decks[k].fadeGain.gain;
-      fg.cancelScheduledValues(now);
-      fg.setValueAtTime(fg.value, now);
-      fg.linearRampToValueAtTime(0.001, now + 2.4);
+    document.getElementById('crossfader').addEventListener('input', (e) => {
+      updateCrossfader(parseFloat(e.target.value));
     });
 
-    setTimeout(() => {
-      if (isFadingOut) {
-        playingKeys.forEach(k => decks[k].audio.pause());
-        resetFadeGainInstant();
-      }
-    }, 2450);
-  }
-
-  // TEMPO / BPM PITCH
-  function setTempo(deckKey, val) {
-    const rate = parseFloat(val);
-    const d = decks[deckKey];
-    d.audio.playbackRate = rate;
-    const pct = Math.round((rate - 1) * 100);
-    d.tempoVal.textContent = `${pct > 0 ? '+' : ''}${pct}%`;
-  }
-
-  function resetTempo(deckKey, event) {
-    if (event) event.stopPropagation();
-    const d = decks[deckKey];
-    d.tempoSlider.value = "1.00";
-    setTempo(deckKey, 1.0);
-  }
-
-  // EQUALIZER & VOLUME
-  function updateAudioParams() {
-    const vol = parseFloat(volSlider.value);
-    const bass = parseFloat(bassSlider.value);
-    const mid = parseFloat(midSlider.value);
-    const treble = parseFloat(trebleSlider.value);
-
-    volVal.textContent = `${vol}%`;
-    volVal.classList.toggle('boosted', vol > 100);
-
-    bassVal.textContent = `${bass > 0 ? '+' : ''}${bass} dB`;
-    bassVal.classList.toggle('boosted', bass > 0);
-
-    midVal.textContent = `${mid > 0 ? '+' : ''}${mid} dB`;
-    midVal.classList.toggle('boosted', mid > 0);
-
-    trebleVal.textContent = `${treble > 0 ? '+' : ''}${treble} dB`;
-    trebleVal.classList.toggle('boosted', treble > 0);
-
-    if (isAudioEngineReady && audioCtx) {
-      const now = audioCtx.currentTime;
-      masterGain.gain.setTargetAtTime(vol / 100, now, 0.02);
-      bassFilter.gain.setTargetAtTime(bass, now, 0.02);
-      midFilter.gain.setTargetAtTime(mid, now, 0.02);
-      trebleFilter.gain.setTargetAtTime(treble, now, 0.02);
-    }
-  }
-
-  function clearPresetActive() {
-    document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
-  }
-
-  function applyPreset(type) {
-    initAudioEngine();
-    clearPresetActive();
-
-    if (type === 'flat') {
-      bassSlider.value = 0;
-      midSlider.value = 0;
-      trebleSlider.value = 0;
-      document.getElementById('pre-flat').classList.add('active');
-    } else if (type === 'bass') {
-      bassSlider.value = 9;
-      midSlider.value = -1;
-      trebleSlider.value = 3;
-      document.getElementById('pre-bass').classList.add('active');
-    } else if (type === 'mc') {
-      bassSlider.value = -6;
-      midSlider.value = 4;
-      trebleSlider.value = 2;
-      document.getElementById('pre-mc').classList.add('active');
-    }
-
-    updateAudioParams();
-  }
-
-  [volSlider, bassSlider, midSlider, trebleSlider].forEach(slider => {
-    slider.addEventListener('input', () => {
+    function glideCrossfader(targetVal, durationMs = 2200) {
       initAudioEngine();
-      if (slider !== volSlider) clearPresetActive();
-      updateAudioParams();
-    });
-  });
+      const startVal = parseFloat(document.getElementById('crossfader').value);
+      const startTime = performance.now();
+      autoCrossfading = true;
 
-  // VIEW MODE & FOCUS
-  function setFocusedDeck(deckKey) {
-    focusedDeck = deckKey;
-    decks.A.cardEl.classList.toggle('focused', deckKey === 'A');
-    decks.B.cardEl.classList.toggle('focused', deckKey === 'B');
-    if (isSingleView) updateSingleViewVisibility();
-  }
-
-  function toggleDeckView() {
-    isSingleView = !isSingleView;
-    viewModeBtn.textContent = isSingleView ? `1 DECK (${focusedDeck})` : '2 DECK';
-    decksWrapper.classList.toggle('single-mode', isSingleView);
-    updateSingleViewVisibility();
-  }
-
-  function updateSingleViewVisibility() {
-    decks.A.cardEl.classList.toggle('hidden-single', isSingleView && focusedDeck !== 'A');
-    decks.B.cardEl.classList.toggle('hidden-single', isSingleView && focusedDeck !== 'B');
-    if (isSingleView) viewModeBtn.textContent = `1 DECK (${focusedDeck})`;
-  }
-
-  function formatTime(sec) {
-    if (isNaN(sec) || !isFinite(sec)) return "00:00";
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  }
-
-  // PLAYLIST MANAGEMENT
-  fileInput.addEventListener('change', (e) => {
-    const files = Array.from(e.target.files);
-    if (!files.length) return;
-
-    const wasEmpty = playlist.length === 0;
-    files.forEach((file) => {
-      const cleanName = file.name.replace(/\.[^/.]+$/, "");
-      playlist.push({
-        id: crypto.randomUUID ? crypto.randomUUID() : Date.now() + Math.random(),
-        name: cleanName,
-        url: URL.createObjectURL(file)
-      });
-    });
-
-    if (wasEmpty && playlist.length > 0) {
-      loadToDeck('A', playlist[0].id, false);
-      if (playlist.length > 1) {
-        loadToDeck('B', playlist[1].id, false);
+      function step(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / durationMs, 1);
+        const current = startVal + (targetVal - startVal) * t;
+        updateCrossfader(current);
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          autoCrossfading = false;
+        }
       }
+      requestAnimationFrame(step);
     }
 
-    renderPlaylist();
-    fileInput.value = '';
-  });
-
-  function loadToDeck(deckKey, trackId, autoPlay = true, startAtReff = false, fadeIn = false) {
-    const track = playlist.find(t => t.id === trackId);
-    if (!track) return;
-
-    const d = decks[deckKey];
-    d.trackId = trackId;
-    d.autoFadeTriggered = false;
-    d.audio.src = track.url;
-    d.audio.playbackRate = parseFloat(d.tempoSlider.value);
-    d.titleEl.textContent = track.name;
-    setFocusedDeck(deckKey);
-    renderPlaylist();
-
-    if (startAtReff) {
-      d.audio.addEventListener('loadedmetadata', function onMeta() {
-        d.audio.currentTime = d.audio.duration * 0.35;
-        d.audio.removeEventListener('loadedmetadata', onMeta);
-      });
-    }
-
-    if (autoPlay) {
+    function loadTrackToDeck(deck, item, autoPlay = true) {
       initAudioEngine();
-      resetFadeGainInstant(deckKey);
-
-      if (fadeIn && isAudioEngineReady && d.fadeGain) {
-        const now = audioCtx.currentTime;
-        d.fadeGain.gain.setValueAtTime(0.05, now);
-        d.fadeGain.gain.linearRampToValueAtTime(1.0, now + 1.5);
+      if (item.type === 'youtube') {
+        playYoutubeVideo(item.videoId, item.title);
+        return;
       }
 
-      d.audio.play().catch(err => console.warn("Butuh interaksi:", err));
-    }
-  }
-
-  function togglePlay(deckKey, event) {
-    if (event) event.stopPropagation();
-    if (!playlist.length) return;
-    initAudioEngine();
-    resetFadeGainInstant(deckKey);
-    setFocusedDeck(deckKey);
-
-    const d = decks[deckKey];
-    if (!d.trackId) {
-      loadToDeck(deckKey, playlist[0].id, true);
-      return;
-    }
-
-    if (d.audio.paused) {
-      d.audio.play();
-    } else {
-      d.audio.pause();
-    }
-  }
-
-  function nextTrack(deckKey, event, withFadeIn = false) {
-    if (event) event.stopPropagation();
-    if (!playlist.length) return;
-    const d = decks[deckKey];
-    const idx = playlist.findIndex(t => t.id === d.trackId);
-    const nextIdx = (idx + 1) < playlist.length ? idx + 1 : 0;
-    loadToDeck(deckKey, playlist[nextIdx].id, true, false, withFadeIn);
-  }
-
-  function prevTrack(deckKey, event) {
-    if (event) event.stopPropagation();
-    if (!playlist.length) return;
-    const d = decks[deckKey];
-    if (d.audio.currentTime > 3) {
-      d.audio.currentTime = 0;
-      return;
-    }
-    const idx = playlist.findIndex(t => t.id === d.trackId);
-    const prevIdx = (idx - 1) >= 0 ? idx - 1 : playlist.length - 1;
-    loadToDeck(deckKey, playlist[prevIdx].id, true);
-  }
-
-  function jumpReff(deckKey, event) {
-    if (event) event.stopPropagation();
-    const d = decks[deckKey];
-    if (!playlist.length || !d.audio.duration) return;
-    initAudioEngine();
-    resetFadeGainInstant(deckKey);
-    setFocusedDeck(deckKey);
-    d.audio.currentTime = d.audio.duration * 0.35;
-    if (d.audio.paused) d.audio.play();
-  }
-
-  function previewTrackReff(trackId, event) {
-    event.stopPropagation();
-    loadToDeck(focusedDeck, trackId, true, true);
-  }
-
-  function toggleAutoNext() {
-    autoNext = !autoNext;
-    autoNextBtn.textContent = autoNext ? "NEXT: ON" : "NEXT: OFF";
-    autoNextBtn.classList.toggle('off', !autoNext);
-  }
-
-  function toggleAutoFade() {
-    autoFade = !autoFade;
-    autoFadeBtn.textContent = autoFade ? "FADE: ON" : "FADE: OFF";
-    autoFadeBtn.classList.toggle('off', !autoFade);
-  }
-
-  function moveTrack(index, direction, event) {
-    event.stopPropagation();
-    const newIndex = index + direction;
-    if (newIndex < 0 || newIndex >= playlist.length) return;
-
-    const temp = playlist[index];
-    playlist[index] = playlist[newIndex];
-    playlist[newIndex] = temp;
-    renderPlaylist();
-  }
-
-  function removeTrack(index, event) {
-    event.stopPropagation();
-    const removed = playlist[index];
-    URL.revokeObjectURL(removed.url);
-    playlist.splice(index, 1);
-
-    ['A', 'B'].forEach(k => {
-      const d = decks[k];
-      if (d.trackId === removed.id) {
-        d.audio.pause();
-        d.audio.src = '';
-        d.trackId = null;
-        d.titleEl.textContent = "Kosong (Pilih lagu)";
-        d.seekEl.value = 0;
-        d.elapsedEl.textContent = "00:00";
-        d.remEl.textContent = "-00:00";
-      }
-    });
-
-    updateWakeLockState();
-    renderPlaylist();
-  }
-
-  function clearPlaylist() {
-    if (!playlist.length) return;
-    if (!confirm("Kosongkan semua daftar lagu?")) return;
-
-    playlist.forEach(t => URL.revokeObjectURL(t.url));
-    playlist = [];
-    ['A', 'B'].forEach(k => {
-      const d = decks[k];
-      d.audio.pause();
-      d.audio.src = '';
-      d.trackId = null;
-      d.titleEl.textContent = "Kosong (Pilih lagu)";
-      d.seekEl.value = 0;
-      d.elapsedEl.textContent = "00:00";
-      d.remEl.textContent = "-00:00";
-    });
-    resetFadeGainInstant();
-    updateWakeLockState();
-    renderPlaylist();
-  }
-
-  function renderPlaylist() {
-    totalTracksLabel.textContent = `${playlist.length} LAGU`;
-    if (!playlist.length) {
-      playlistContainer.innerHTML = `
-        <div class="empty-state">
-          Tekan <b>+ MP3</b> di pojok kanan atas untuk memasukkan lagu.<br>
-          Gunakan tombol <b>A</b> atau <b>B</b> di setiap lagu untuk menaruhnya ke Deck A atau Deck B, lalu geser <b>Crossfader</b> di tengah untuk transisi DJ!
-        </div>`;
-      return;
-    }
-
-    playlistContainer.innerHTML = playlist.map((track, idx) => {
-      const onA = decks.A.trackId === track.id;
-      const onB = decks.B.trackId === track.id;
-      let statusClass = '';
-      let deckBadges = '';
-
-      if (onA && onB) {
-        statusClass = 'on-both';
-        deckBadges = ` • <span class="badge-a">DECK A</span> & <span class="badge-b">DECK B</span>`;
-      } else if (onA) {
-        statusClass = 'on-a';
-        deckBadges = ` • <span class="badge-a">DECK A</span>`;
-      } else if (onB) {
-        statusClass = 'on-b';
-        deckBadges = ` • <span class="badge-b">DECK B</span>`;
+      // Pause YouTube agar suara tidak tabrakan
+      if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+        ytPlayer.pauseVideo();
       }
 
-      return `
-        <div class="track-item ${statusClass}">
-          <div class="track-info" onclick="loadToDeck('${focusedDeck}', '${track.id}', true)">
-            <div class="track-num">#${idx + 1}${deckBadges}</div>
-            <div class="track-name">${track.name}</div>
-          </div>
-          <div class="track-actions">
-            <button class="act-btn load-a" title="Muat ke Deck A" onclick="loadToDeck('A', '${track.id}', false); event.stopPropagation();">A</button>
-            <button class="act-btn load-b" title="Muat ke Deck B" onclick="loadToDeck('B', '${track.id}', false); event.stopPropagation();">B</button>
-            <button class="act-btn reff-mini" title="Cek Reff" onclick="previewTrackReff('${track.id}', event)">⚡</button>
-            <button class="act-btn" onclick="moveTrack(${idx}, -1, event)" ${idx === 0 ? 'disabled' : ''}>▲</button>
-            <button class="act-btn" onclick="moveTrack(${idx}, 1, event)" ${idx === playlist.length - 1 ? 'disabled' : ''}>▼</button>
-            <button class="act-btn del" onclick="removeTrack(${idx}, event)">✕</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
+      const audio = deck === 'A' ? audioA : audioB;
+      document.getElementById(`title${deck}`).textContent = item.title;
+      audio.src = item.url;
+      audio.load();
 
-  // Bind Events untuk Deck A & Deck B
-  ['A', 'B'].forEach(key => {
-    const d = decks[key];
-
-    d.audio.addEventListener('play', () => {
-      d.playBtn.textContent = "⏸";
-      d.playBtn.classList.add('paused');
-      updateWakeLockState();
-    });
-
-    d.audio.addEventListener('pause', () => {
-      d.playBtn.textContent = "▶";
-      d.playBtn.classList.remove('paused');
-      updateWakeLockState();
-    });
-
-    d.audio.addEventListener('timeupdate', () => {
-      if (!d.audio.duration) return;
-      const remaining = d.audio.duration - d.audio.currentTime;
-      d.seekEl.value = (d.audio.currentTime / d.audio.duration) * 100;
-      d.elapsedEl.textContent = formatTime(d.audio.currentTime);
-      d.remEl.textContent = `-${formatTime(remaining)}`;
-
-      // Auto-Fade Out 3.5 detik sebelum lagu habis
-      if (
-        autoFade &&
-        autoNext &&
-        !isFadingOut &&
-        !d.autoFadeTriggered &&
-        d.audio.duration > 10 &&
-        remaining <= 3.5 &&
-        remaining > 0.2 &&
-        isAudioEngineReady &&
-        d.fadeGain
-      ) {
-        d.autoFadeTriggered = true;
-        const now = audioCtx.currentTime;
-        d.fadeGain.gain.cancelScheduledValues(now);
-        d.fadeGain.gain.setValueAtTime(d.fadeGain.gain.value, now);
-        d.fadeGain.gain.linearRampToValueAtTime(0.05, now + remaining);
+      if (autoPlay) {
+        audio.play().catch(e => console.warn('Play prevented:', e));
       }
-    });
+      renderQueue();
+    }
 
-    d.seekEl.addEventListener('input', (e) => {
-      e.stopPropagation();
-      if (!d.audio.duration) return;
-      resetFadeGainInstant(key);
-      d.autoFadeTriggered = false;
-      d.audio.currentTime = (d.seekEl.value / 100) * d.audio.duration;
-    });
-
-    d.audio.addEventListener('ended', () => {
-      if (autoNext && playlist.length > 0) {
-        nextTrack(key, null, autoFade);
+    function togglePlay(deck) {
+      initAudioEngine();
+      const audio = deck === 'A' ? audioA : audioB;
+      if (!audio.src) {
+        if (queue.length > 0) {
+          currentQueueIndex = 0;
+          loadTrackToDeck(deck, queue[0], true);
+        }
+        return;
+      }
+      if (audio.paused) {
+        if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+        audio.play();
       } else {
-        resetFadeGainInstant(key);
-        d.playBtn.textContent = "▶";
-        d.playBtn.classList.remove('paused');
-        updateWakeLockState();
+        audio.pause();
+      }
+    }
+
+    function restartDeck(deck) {
+      const audio = deck === 'A' ? audioA : audioB;
+      audio.currentTime = 0;
+    }
+
+    function toggleVocalCut(deck) {
+      initAudioEngine();
+      const chain = deck === 'A' ? nodes.vocalCutA : nodes.vocalCutB;
+      const isActive = chain.toggle();
+      const btn = document.getElementById(`vocalBtn${deck}`);
+      btn.style.background = isActive ? 'linear-gradient(135deg,#06b6d4,#2563eb)' : '';
+      btn.textContent = isActive ? '🎤 Karaoke: ON' : '🎤 Karaoke';
+    }
+
+    // Event Listener Progress & Auto-Transition
+    ['A', 'B'].forEach((deck) => {
+      const audio = deck === 'A' ? audioA : audioB;
+      const seek = document.getElementById(`seek${deck}`);
+      const curTime = document.getElementById(`curTime${deck}`);
+      const durTime = document.getElementById(`durTime${deck}`);
+      const status = document.getElementById(`status${deck}`);
+
+      audio.addEventListener('play', () => {
+        status.textContent = 'PLAYING';
+        status.style.color = '#34d399';
+      });
+      audio.addEventListener('pause', () => {
+        status.textContent = 'PAUSED';
+        status.style.color = '#fbbf24';
+      });
+      audio.addEventListener('loadedmetadata', () => {
+        durTime.textContent = formatTime(audio.duration);
+      });
+
+      audio.addEventListener('timeupdate', () => {
+        if (audio.duration) {
+          seek.value = (audio.currentTime / audio.duration) * 100;
+          curTime.textContent = formatTime(audio.currentTime);
+
+          // Auto-Crossfade 4 detik sebelum lagu habis jika Auto-Next aktif
+          const remaining = audio.duration - audio.currentTime;
+          if (
+            autoMixEnabled &&
+            !autoCrossfading &&
+            remaining > 0 &&
+            remaining <= 4.0 &&
+            currentQueueIndex + 1 < queue.length
+          ) {
+            const nextItem = queue[currentQueueIndex + 1];
+            if (nextItem.type === 'local') {
+              currentQueueIndex++;
+              const targetDeck = deck === 'A' ? 'B' : 'A';
+              loadTrackToDeck(targetDeck, nextItem, true);
+              glideCrossfader(targetDeck === 'B' ? 1 : 0, 3500);
+            }
+          }
+        }
+      });
+
+      audio.addEventListener('ended', () => {
+        status.textContent = 'ENDED';
+        if (autoMixEnabled && currentQueueIndex + 1 < queue.length) {
+          playNextFromQueue();
+        }
+      });
+
+      seek.addEventListener('input', () => {
+        if (audio.duration) {
+          audio.currentTime = (seek.value / 100) * audio.duration;
+        }
+      });
+    });
+
+    function toggleAutoMix() {
+      autoMixEnabled = !autoMixEnabled;
+      const btn = document.getElementById('btnAutoMix');
+      btn.classList.toggle('active', autoMixEnabled);
+      btn.textContent = autoMixEnabled ? '🔁 AUTO-NEXT: ON' : '🔁 AUTO-NEXT: OFF';
+    }
+
+    function playNextFromQueue() {
+      if (queue.length === 0) return;
+      currentQueueIndex = (currentQueueIndex + 1) % queue.length;
+      const item = queue[currentQueueIndex];
+
+      if (item.type === 'youtube') {
+        audioA.pause();
+        audioB.pause();
+        playYoutubeVideo(item.videoId, item.title);
+      } else {
+        const useDeckB = !audioA.paused;
+        const targetDeck = useDeckB ? 'B' : 'A';
+        loadTrackToDeck(targetDeck, item, true);
+        glideCrossfader(targetDeck === 'B' ? 1 : 0, 2000);
+      }
+      renderQueue();
+    }
+
+    /* =========================================================
+       4. MC TALKOVER (DUCKING) & FADE STOP
+    ========================================================= */
+    function toggleTalkover() {
+      initAudioEngine();
+      isTalkoverActive = !isTalkoverActive;
+      const btn = document.getElementById('btnTalkover');
+      btn.classList.toggle('active', isTalkoverActive);
+
+      // Ducking audio lokal ke 18%
+      nodes.duckGain.gain.setTargetAtTime(isTalkoverActive ? 0.18 : 1.0, audioCtx.currentTime, 0.12);
+
+      // Ducking YouTube player ke 20%
+      if (ytPlayer && typeof ytPlayer.setVolume === 'function') {
+        const normalYtVol = parseInt(document.getElementById('ytVolSlider').value, 10);
+        ytPlayer.setVolume(isTalkoverActive ? 20 : normalYtVol);
+      }
+    }
+
+    function fadeStopAll() {
+      initAudioEngine();
+      const startVol = nodes.duckGain.gain.value;
+      const startYtVol = ytPlayer && typeof ytPlayer.getVolume === 'function' ? ytPlayer.getVolume() : 85;
+      const duration = 2500;
+      const startTime = performance.now();
+
+      function step(now) {
+        const t = Math.min((now - startTime) / duration, 1);
+        const factor = 1 - t;
+        nodes.duckGain.gain.setValueAtTime(startVol * factor, audioCtx.currentTime);
+        if (ytPlayer && typeof ytPlayer.setVolume === 'function') {
+          ytPlayer.setVolume(Math.round(startYtVol * factor));
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          audioA.pause();
+          audioB.pause();
+          if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+
+          // Kembalikan gain ke posisi normal setelah berhenti
+          nodes.duckGain.gain.setValueAtTime(isTalkoverActive ? 0.18 : 1.0, audioCtx.currentTime);
+          if (ytPlayer && typeof ytPlayer.setVolume === 'function') {
+            ytPlayer.setVolume(parseInt(document.getElementById('ytVolSlider').value, 10));
+          }
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* =========================================================
+       5. MASTER EQ, VISUALIZER & SYNTH JINGLE PADS
+    ========================================================= */
+    document.getElementById('eqLow').addEventListener('input', (e) => {
+      initAudioEngine();
+      const v = parseFloat(e.target.value);
+      nodes.eqLow.gain.value = v;
+      document.getElementById('eqLowVal').textContent = `${v} dB`;
+    });
+
+    document.getElementById('eqMid').addEventListener('input', (e) => {
+      initAudioEngine();
+      const v = parseFloat(e.target.value);
+      nodes.eqMid.gain.value = v;
+      document.getElementById('eqMidVal').textContent = `${v} dB`;
+    });
+
+    document.getElementById('eqHigh').addEventListener('input', (e) => {
+      initAudioEngine();
+      const v = parseFloat(e.target.value);
+      nodes.eqHigh.gain.value = v;
+      document.getElementById('eqHighVal').textContent = `${v} dB`;
+    });
+
+    document.getElementById('masterVol').addEventListener('input', (e) => {
+      initAudioEngine();
+      const v = parseFloat(e.target.value);
+      nodes.masterGain.gain.value = v;
+      document.getElementById('masterVolVal').textContent = `${Math.round(v * 100)}%`;
+    });
+
+    function resetEQ() {
+      initAudioEngine();
+      ['Low', 'Mid', 'High'].forEach((band) => {
+        document.getElementById(`eq${band}`).value = 0;
+        document.getElementById(`eq${band}Val`).textContent = '0 dB';
+      });
+      nodes.eqLow.gain.value = 0;
+      nodes.eqMid.gain.value = 0;
+      nodes.eqHigh.gain.value = 0;
+    }
+
+    function playSynthSfx(type) {
+      initAudioEngine();
+      const now = audioCtx.currentTime;
+
+      if (type === 'chime') {
+        [880, 1318.5].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+          gain.gain.setValueAtTime(0.35, now + idx * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.9);
+          osc.connect(gain);
+          gain.connect(nodes.masterGain);
+          osc.start(now + idx * 0.18);
+          osc.stop(now + idx * 0.18 + 0.95);
+        });
+      } else if (type === 'fanfare') {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          const t = now + i * 0.13;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.22, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + (i === 3 ? 0.8 : 0.25));
+          osc.connect(gain);
+          gain.connect(nodes.masterGain);
+          osc.start(t);
+          osc.stop(t + 0.85);
+        });
+      } else if (type === 'drumroll') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 0.45);
+        gain.gain.setValueAtTime(0.7, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        osc.connect(gain);
+        gain.connect(nodes.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.55);
+      }
+    }
+
+    function drawVisualizer() {
+      const canvas = document.getElementById('visualizer');
+      const ctx2d = canvas.getContext('2d');
+      const bufferLength = nodes.analyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+
+      function render() {
+        requestAnimationFrame(render);
+        nodes.analyser.getByteFrequencyData(dataArray);
+        ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+
+        const barWidth = (canvas.width / bufferLength) * 1.4;
+        let x = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          const barHeight = (dataArray[i] / 255) * canvas.height;
+          ctx2d.fillStyle = i % 2 === 0 ? '#3b82f6' : '#ef4444';
+          ctx2d.fillRect(x, canvas.height - barHeight, barWidth - 2, barHeight);
+          x += barWidth;
+        }
+      }
+      render();
+    }
+
+    /* =========================================================
+       6. PLAYLIST QUEUE MANAGEMENT & BACKUP
+    ========================================================= */
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files);
+      files.forEach((file) => {
+        queue.push({
+          type: 'local',
+          title: file.name.replace(/\.[^/.]+$/, ''),
+          url: URL.createObjectURL(file)
+        });
+      });
+      renderQueue();
+      e.target.value = '';
+    });
+
+    function addYoutubeToQueue(videoId, title) {
+      queue.push({
+        type: 'youtube',
+        videoId,
+        title
+      });
+      saveYoutubeQueueToStorage();
+      renderQueue();
+    }
+
+    function renderQueue() {
+      const list = document.getElementById('queueList');
+      document.getElementById('queueCount').textContent = queue.length;
+
+      if (queue.length === 0) {
+        list.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:18px;font-size:0.84rem;">
+          Belum ada lagu di antrean. Tambahkan file audio lokal atau lagu karaoke YouTube.
+        </div>`;
+        return;
+      }
+
+      list.innerHTML = queue
+        .map(
+          (item, idx) => `
+          <div class="queue-item ${idx === currentQueueIndex ? 'playing' : ''}">
+            <span class="queue-tag ${item.type === 'youtube' ? 'yt' : ''}">
+              ${item.type === 'youtube' ? 'YT' : 'MP3'}
+            </span>
+            <div class="queue-name" title="${item.title}">${idx + 1}. ${item.title}</div>
+            ${
+              item.type === 'youtube'
+                ? `<button class="mini-btn" onclick="playFromQueue(${idx}, 'YT')">▶ YT</button>`
+                : `<button class="mini-btn" onclick="playFromQueue(${idx}, 'A')">Deck A</button>
+                   <button class="mini-btn" onclick="playFromQueue(${idx}, 'B')">Deck B</button>`
+            }
+            <button class="mini-btn" onclick="moveQueue(${idx}, -1)">↑</button>
+            <button class="mini-btn" onclick="moveQueue(${idx}, 1)">↓</button>
+            <button class="mini-btn del" onclick="removeQueue(${idx})">✕</button>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function playFromQueue(idx, target) {
+      currentQueueIndex = idx;
+      const item = queue[idx];
+      if (target === 'YT') {
+        audioA.pause();
+        audioB.pause();
+        playYoutubeVideo(item.videoId, item.title);
+      } else {
+        loadTrackToDeck(target, item, true);
+        glideCrossfader(target === 'B' ? 1 : 0, 1200);
+      }
+      renderQueue();
+    }
+
+    function moveQueue(idx, dir) {
+      const newIdx = idx + dir;
+      if (newIdx < 0 || newIdx >= queue.length) return;
+      [queue[idx], queue[newIdx]] = [queue[newIdx], queue[idx]];
+      saveYoutubeQueueToStorage();
+      renderQueue();
+    }
+
+    function removeQueue(idx) {
+      queue.splice(idx, 1);
+      if (currentQueueIndex >= queue.length) currentQueueIndex = queue.length - 1;
+      saveYoutubeQueueToStorage();
+      renderQueue();
+    }
+
+    function clearQueue() {
+      queue = [];
+      currentQueueIndex = -1;
+      saveYoutubeQueueToStorage();
+      renderQueue();
+    }
+
+    function saveYoutubeQueueToStorage() {
+      const ytOnly = queue.filter((q) => q.type === 'youtube');
+      localStorage.setItem('pocketdj_yt_queue', JSON.stringify(ytOnly));
+    }
+
+    function loadSavedYoutubeQueue() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('pocketdj_yt_queue') || '[]');
+        if (Array.isArray(saved) && saved.length > 0) {
+          queue = [...saved];
+          renderQueue();
+        }
+      } catch (e) {}
+    }
+
+    function exportPlaylistJSON() {
+      const ytOnly = queue.filter((q) => q.type === 'youtube');
+      const blob = new Blob([JSON.stringify(ytOnly, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'playlist-pocketdj-acara.json';
+      a.click();
+    }
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (Array.isArray(imported)) {
+            queue = [...queue, ...imported];
+            saveYoutubeQueueToStorage();
+            renderQueue();
+          }
+        } catch (err) {
+          alert('Format file JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    /* =========================================================
+       7. YOUTUBE ONLINE SEARCH & KARAOKE PLAYER
+    ========================================================= */
+    let ytPlayer = null;
+
+    function onYouTubeIframeAPIReady() {
+      ytPlayer = new YT.Player('ytPlayer', {
+        height: '100%',
+        width: '100%',
+        playerVars: {
+          autoplay: 0,
+          controls: 1,
+          rel: 0,
+          modestbranding: 1
+        },
+        events: {
+          onReady: () => {
+            ytPlayer.setVolume(parseInt(document.getElementById('ytVolSlider').value, 10));
+          },
+          onStateChange: (event) => {
+            // Saat YouTube mulai play, otomatis pause Deck lokal agar audio tidak tabrakan
+            if (event.data === YT.PlayerState.PLAYING) {
+              audioA.pause();
+              audioB.pause();
+            }
+            // Saat video YouTube selesai, lanjut ke antrean berikutnya jika Auto-Next ON
+            if (event.data === YT.PlayerState.ENDED && autoMixEnabled) {
+              if (currentQueueIndex + 1 < queue.length) {
+                playNextFromQueue();
+              }
+            }
+          }
+        }
+      });
+    }
+
+    document.getElementById('ytVolSlider').addEventListener('input', (e) => {
+      if (ytPlayer && typeof ytPlayer.setVolume === 'function') {
+        ytPlayer.setVolume(parseInt(e.target.value, 10));
       }
     });
-  });
-</script>
 
+    function ytControl(action) {
+      if (!ytPlayer) return;
+      if (action === 'play') {
+        audioA.pause();
+        audioB.pause();
+        ytPlayer.playVideo();
+      } else if (action === 'pause') {
+        ytPlayer.pauseVideo();
+      } else if (action === 'restart') {
+        ytPlayer.seekTo(0);
+        ytPlayer.playVideo();
+      }
+    }
+
+    function playYoutubeVideo(videoId, title = 'YouTube Karaoke') {
+      audioA.pause();
+      audioB.pause();
+      if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+        ytPlayer.loadVideoById(videoId);
+      }
+    }
+
+    function extractYoutubeId(input) {
+      const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      const match = input.match(regExp);
+      if (match) return match[1];
+      if (/^[a-zA-Z0-9_-]{11}$/.test(input.trim())) return input.trim();
+      return null;
+    }
+
+    function quickKaraokeAppend() {
+      const inp = document.getElementById('ytSearchInput');
+      if (!inp.value.toLowerCase().includes('karaoke')) {
+        inp.value = `${inp.value.trim()} karaoke`.trim();
+      }
+      handleYoutubeSearch();
+    }
+
+    function openYoutubeExternal() {
+      const q = encodeURIComponent(document.getElementById('ytSearchInput').value.trim() || 'karaoke indonesia');
+      window.open(`https://www.youtube.com/results?search_query=${q}`, '_blank');
+    }
+
+    function toggleTheaterMode() {
+      document.getElementById('ytPlayerWrap').classList.toggle('theater');
+    }
+
+    async function handleYoutubeSearch() {
+      const raw = document.getElementById('ytSearchInput').value.trim();
+      if (!raw) return;
+
+      const resultsBox = document.getElementById('ytResults');
+      const directId = extractYoutubeId(raw);
+
+      if (directId) {
+        playYoutubeVideo(directId, `Video YouTube (${directId})`);
+        resultsBox.innerHTML = `
+          <div class="yt-item">
+            <img src="https://i.ytimg.com/vi/${directId}/mqdefault.jpg" alt="thumb" />
+            <div class="yt-item-info">
+              <div class="yt-item-title">Link YouTube Dimuat (${directId})</div>
+              <div class="yt-item-sub">Siap diputar langsung di player</div>
+            </div>
+            <button class="mini-btn" onclick="addYoutubeToQueue('${directId}', 'YouTube (${directId})')">+ Antrean</button>
+          </div>
+        `;
+        return;
+      }
+
+      resultsBox.innerHTML = `<div style="text-align:center;padding:14px;font-size:0.82rem;color:#38bdf8;">⏳ Mencari "${raw}" secara online...</div>`;
+
+      // Public Piped API fallback list untuk pencarian tanpa backend
+      const pipedInstances = [
+        'https://pipedapi.kavin.rocks',
+        'https://pipedapi.adminforge.de',
+        'https://api.piped.private.coffee'
+      ];
+
+      let items = null;
+      for (const base of pipedInstances) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 4500);
+          const res = await fetch(`${base}/search?q=${encodeURIComponent(raw)}&filter=videos`, {
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.items) && data.items.length > 0) {
+              items = data.items.slice(0, 8);
+              break;
+            }
+          }
+        } catch (err) {
+          continue;
+        }
+      }
+
+      if (!items) {
+        resultsBox.innerHTML = `
+          <div style="padding:12px;background:var(--bg-card);border-radius:10px;font-size:0.8rem;color:var(--text-muted);line-height:1.5;">
+            Server pencarian cepat sedang sibuk. Klik tombol <b>↗ Buka Tab YouTube</b> di atas, salin link videonya, lalu tempel di kolom pencarian untuk langsung memutar!
+          </div>
+        `;
+        return;
+      }
+
+      resultsBox.innerHTML = items
+        .map((vid) => {
+          const id = (vid.url || '').split('v=')[1] || '';
+          const safeTitle = (vid.title || 'Lagu YouTube').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+          const thumb = vid.thumbnail || `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+          return `
+            <div class="yt-item">
+              <img src="${thumb}" alt="thumb" />
+              <div class="yt-item-info">
+                <div class="yt-item-title" title="${safeTitle}">${vid.title}</div>
+                <div class="yt-item-sub">${vid.uploaderName || 'YouTube'} • ${formatTime(vid.duration || 0)}</div>
+              </div>
+              <button class="mini-btn" onclick="playYoutubeVideo('${id}', '${safeTitle}')">▶ Putar</button>
+              <button class="mini-btn" onclick="addYoutubeToQueue('${id}', '${safeTitle}')">+ Antrean</button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /* =========================================================
+       8. KEYBOARD SHORTCUTS & INIT
+    ========================================================= */
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.code === 'KeyT') {
+        e.preventDefault();
+        toggleTalkover();
+      } else if (e.code === 'KeyF') {
+        e.preventDefault();
+        fadeStopAll();
+      } else if (e.code === 'KeyN') {
+        e.preventDefault();
+        playNextFromQueue();
+      }
+    });
+
+    loadSavedYoutubeQueue();
+  </script>
 </body>
 </html>
