@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>PocketDJ Pro — Dual Deck Event Mixer</title>
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-card: #1e293b;
+      --bg-dark: #0b1120;
+      --deck-a: #38bdf8;
+      --deck-a-bg: rgba(56, 189, 248, 0.12);
+      --deck-b: #fb923c;
+      --deck-b-bg: rgba(251, 146, 60, 0.12);
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --purple: #a855f7;
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* HEADER */
+    header {
+      padding: 9px 12px;
+      background: var(--bg-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      flex-shrink: 0;
+      gap: 6px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .brand span {
+      color: var(--deck-a);
+    }
+
+    .wake-badge {
+      font-size: 0.6rem;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 6px;
+      background: #1e293b;
+      color: var(--text-muted);
+      border: 1px solid #334155;
+      white-space: nowrap;
+    }
+
+    .wake-badge.active {
+      color: #fde047;
+      border-color: rgba(250, 204, 21, 0.45);
+      background: rgba(250, 204, 21, 0.12);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .view-toggle {
+      background: #1e293b;
+      color: var(--text-primary);
+      border: 1px solid #334155;
+      padding: 7px 9px;
+      border-radius: 9px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-add {
+      background: var(--deck-a);
+      color: #0f172a;
+      border: none;
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-add:active, .view-toggle:active {
+      transform: scale(0.96);
+    }
+
+    /* GLOBAL STATUS & VISUALIZER BAR */
+    .top-status-bar {
+      background: #131c31;
+      padding: 5px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .mode-pill {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: var(--success);
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.64rem;
+      cursor: pointer;
+    }
+
+    .mode-pill.off {
+      color: var(--text-muted);
+    }
+
+    #visualizerCanvas {
+      width: 90px;
+      height: 20px;
+      background: #0b1120;
+      border-radius: 5px;
+      border: 1px solid #334155;
+    }
+
+    /* DUAL DECK GRID */
+    .decks-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px 10px 4px;
+      flex-shrink: 0;
+    }
+
+    .decks-wrapper.single-mode {
+      grid-template-columns: 1fr;
+    }
+
+    .decks-wrapper.single-mode .deck-card.hidden-single {
+      display: none;
+    }
+
+    .deck-card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 9px 10px;
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .deck-card.deck-a.focused {
+      border-color: var(--deck-a);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.15);
+    }
+
+    .deck-card.deck-b.focused {
+      border-color: var(--deck-b);
+      box-shadow: 0 0 12px rgba(251, 146, 60, 0.15);
+    }
+
+    .deck-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .deck-tag-a {
+      color: var(--deck-a);
+      background: var(--deck-a-bg);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .deck-tag-b {
+      color: var(--deck-b);
+      background: var(--deck-b-bg);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .deck-time {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      font-size: 0.66rem;
+    }
+
+    .deck-time span {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .deck-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #ffffff;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--deck-a);
+      height: 5px;
+      border-radius: 5px;
+      background: #0f172a;
+      cursor: pointer;
+    }
+
+    .deck-b input[type="range"].seek-slider {
+      accent-color: var(--deck-b);
+    }
+
+    .deck-transport {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr 1fr 1fr;
+      gap: 4px;
+    }
+
+    .d-btn {
+      background: #0f172a;
+      color: var(--text-primary);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      height: 34px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .d-btn:active {
+      transform: scale(0.95);
+    }
+
+    .d-btn.play-btn {
+      background: var(--success);
+      color: #052e16;
+      border: none;
+      font-size: 0.82rem;
+    }
+
+    .d-btn.play-btn.paused {
+      background: var(--warning);
+      color: #451a03;
+    }
+
+    .d-btn.reff-btn {
+      color: #d8b4fe;
+      border-color: rgba(168, 85, 247, 0.4);
+    }
+
+    /* TEMPO / PITCH ROW PER DECK */
+    .tempo-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.65);
+      padding: 4px 7px;
+      border-radius: 7px;
+    }
+
+    .tempo-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .tempo-val {
+      font-size: 0.64rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--deck-a);
+      min-width: 34px;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    .deck-b .tempo-val {
+      color: var(--deck-b);
+    }
+
+    /* CROSSFADER & MC EMERGENCY STRIP */
+    .mixer-strip {
+      background: var(--bg-card);
+      margin: 4px 10px;
+      padding: 8px 10px;
+      border-radius: 13px;
+      border: 1px solid #334155;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .xfader-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .xf-jump {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: var(--text-primary);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .xf-jump.a { color: var(--deck-a); border-color: rgba(56, 189, 248, 0.4); }
+    .xf-jump.b { color: var(--deck-b); border-color: rgba(251, 146, 60, 0.4); }
+
+    .xfader-slider {
+      flex: 1;
+      height: 8px !important;
+      accent-color: #f8fafc !important;
+    }
+
+    /* MC QUICK RESPONSE BUTTONS */
+    .mc-action-row {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 7px;
+    }
+
+    .mc-btn {
+      border-radius: 9px;
+      height: 36px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: var(--text-primary);
+      transition: all 0.15s;
+    }
+
+    .mc-btn:active {
+      transform: scale(0.97);
+    }
+
+    .mc-btn.mc-talk {
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+    }
+
+    .mc-btn.mc-talk.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+
+    .mc-btn.fade-stop {
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fbbf24;
+    }
+
+    .mc-btn.fade-stop.fading {
+      background: rgba(245, 158, 11, 0.25);
+      animation: pulseFade 0.7s infinite alternate;
+    }
+
+    @keyframes pulseFade {
+      from { opacity: 1; }
+      to { opacity: 0.5; }
+    }
+
+    /* 3-BAND EQUALIZER & MASTER VOLUME */
+    .eq-panel {
+      background: var(--bg-card);
+      margin: 0 10px 5px;
+      padding: 8px 10px;
+      border-radius: 13px;
+      border: 1px solid #334155;
+      flex-shrink: 0;
+    }
+
+    .eq-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .eq-title {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .preset-group {
+      display: flex;
+      gap: 4px;
+    }
+
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: var(--text-muted);
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      border-color: var(--deck-a);
+      color: var(--deck-a);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .eq-control {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .eq-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.64rem;
+      font-weight: 700;
+    }
+
+    .eq-label-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .eq-val {
+      color: var(--deck-a);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eq-val.boosted {
+      color: var(--warning);
+    }
+
+    .vol-slider {
+      accent-color: var(--success) !important;
+    }
+
+    /* PLAYLIST SECTION */
+    .playlist-header {
+      padding: 3px 14px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .playlist-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 10px 20px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 22px 16px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      border: 2px dashed #1e293b;
+      border-radius: 12px;
+      margin-top: 4px;
+    }
+
+    .track-item {
+      background: var(--bg-card);
+      border: 1px solid #273549;
+      border-radius: 11px;
+      padding: 7px 9px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .track-item.on-a {
+      border-left: 4px solid var(--deck-a);
+      background: #17283d;
+    }
+
+    .track-item.on-b {
+      border-left: 4px solid var(--deck-b);
+      background: #2b211d;
+    }
+
+    .track-item.on-both {
+      border-left: 4px solid #a855f7;
+    }
+
+    .track-info {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .track-num {
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 1px;
+    }
+
+    .badge-a { color: var(--deck-a); }
+    .badge-b { color: var(--deck-b); }
+
+    .track-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .act-btn {
+      min-width: 30px;
+      height: 30px;
+      padding: 0 6px;
+      border-radius: 7px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: var(--text-primary);
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .act-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+    .act-btn.load-a { color: var(--deck-a); border-color: rgba(56, 189, 248, 0.4); }
+    .act-btn.load-b { color: var(--deck-b); border-color: rgba(251, 146, 60, 0.4); }
+    .act-btn.reff-mini { color: #d8b4fe; border-color: rgba(168, 85, 247, 0.35); }
+    .act-btn.del { color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
+
+    @media (max-width: 400px) {
+      .eq-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- HEADER -->
+  <header>
+    <div class="brand-wrap">
+      <div class="brand">🎛️ Pocket<span>DJ</span></div>
+      <span id="wakeBadge" class="wake-badge">LAYAR: NORMAL</span>
+    </div>
+    <div class="header-actions">
+      <button id="viewModeBtn" class="view-toggle" onclick="toggleDeckView()">2 DECK</button>
+      <button class="btn-add" onclick="document.getElementById('fileInput').click()">+ MP3</button>
+    </div>
+    <input type="file" id="fileInput" accept="audio/*" multiple hidden>
+  </header>
+
+  <!-- GLOBAL STATUS & VISUALIZER -->
+  <div class="top-status-bar">
+    <div class="pill-group">
+      <button id="autoFadeBtn" class="mode-pill" onclick="toggleAutoFade()">FADE: ON</button>
+      <button id="autoNextBtn" class="mode-pill" onclick="toggleAutoNext()">NEXT: ON</button>
+      <span id="totalTracksLabel" style="font-size:0.66rem; color:var(--text-muted); font-weight:700;">0 LAGU</span>
+    </div>
+    <canvas id="visualizerCanvas" width="180" height="40"></canvas>
+  </div>
+
+  <!-- DUAL DECK SECTION (DECK A & DECK B) -->
+  <div class="decks-wrapper" id="decksWrapper">
+    <!-- DECK A -->
+    <section class="deck-card deck-a focused" id="deckCardA" onclick="setFocusedDeck('A')">
+      <div class="deck-head">
+        <span class="deck-tag-a">DECK A</span>
+        <div class="deck-time"><span id="elapsedA">00:00</span> / <span id="remA">-00:00</span></div>
+      </div>
+      <div class="deck-title" id="titleA">Kosong (Pilih lagu)</div>
+      <input type="range" class="seek-slider" id="seekA" value="0" min="0" max="100" step="0.1">
+      <div class="deck-transport">
+        <button class="d-btn" onclick="prevTrack('A', event)">⏮</button>
+        <button class="d-btn play-btn" id="playBtnA" onclick="togglePlay('A', event)">▶</button>
+        <button class="d-btn" onclick="nextTrack('A', event)">⏭</button>
+        <button class="d-btn reff-btn" title="Cek Reff 35%" onclick="jumpReff('A', event)">⚡</button>
+      </div>
+      <div class="tempo-row">
+        <span class="tempo-label" onclick="resetTempo('A', event)" title="Tap untuk reset 0%">BPM</span>
+        <input type="range" id="tempoA" min="0.85" max="1.15" step="0.01" value="1.00" oninput="setTempo('A', this.value)">
+        <span class="tempo-val" id="tempoValA" onclick="resetTempo('A', event)">0%</span>
+      </div>
+    </section>
+
+    <!-- DECK B -->
+    <section class="deck-card deck-b" id="deckCardB" onclick="setFocusedDeck('B')">
+      <div class="deck-head">
+        <span class="deck-tag-b">DECK B</span>
+        <div class="deck-time"><span id="elapsedB">00:00</span> / <span id="remB">-00:00</span></div>
+      </div>
+      <div class="deck-title" id="titleB">Kosong (Pilih lagu)</div>
+      <input type="range" class="seek-slider" id="seekB" value="0" min="0" max="100" step="0.1">
+      <div class="deck-transport">
+        <button class="d-btn" onclick="prevTrack('B', event)">⏮</button>
+        <button class="d-btn play-btn" id="playBtnB" onclick="togglePlay('B', event)">▶</button>
+        <button class="d-btn" onclick="nextTrack('B', event)">⏭</button>
+        <button class="d-btn reff-btn" title="Cek Reff 35%" onclick="jumpReff('B', event)">⚡</button>
+      </div>
+      <div class="tempo-row">
+        <span class="tempo-label" onclick="resetTempo('B', event)" title="Tap untuk reset 0%">BPM</span>
+        <input type="range" id="tempoB" min="0.85" max="1.15" step="0.01" value="1.00" oninput="setTempo('B', this.value)">
+        <span class="tempo-val" id="tempoValB" onclick="resetTempo('B', event)">0%</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- CROSSFADER & RESPON CEPAT MC -->
+  <section class="mixer-strip">
+    <div class="xfader-row">
+      <button class="xf-jump a" onclick="snapCrossfader(-1)">DECK A</button>
+      <input type="range" class="xfader-slider" id="crossfader" min="-1" max="1" step="0.02" value="0">
+      <button class="xf-jump" onclick="snapCrossfader(0)">MID</button>
+      <button class="xf-jump b" onclick="snapCrossfader(1)">DECK B</button>
+    </div>
+
+    <div class="mc-action-row">
+      <button class="mc-btn mc-talk" id="mcTalkBtn" onclick="toggleMcTalk()">
+        🎤 MC TALK (DUCK + VOKAL)
+      </button>
+      <button class="mc-btn fade-stop" id="fadeStopBtn" onclick="triggerFadeStop()">
+        🔉 FADE STOP (MC)
+      </button>
+    </div>
+  </section>
+
+  <!-- MIXER & 3-BAND EQUALIZER -->
+  <section class="eq-panel">
+    <div class="eq-header">
+      <span class="eq-title">🎚️ MASTER EQ & VOLUME</span>
+      <div class="preset-group">
+        <button class="preset-btn active" id="pre-flat" onclick="applyPreset('flat')">FLAT</button>
+        <button class="preset-btn" id="pre-bass" onclick="applyPreset('bass')">BASS+</button>
+        <button class="preset-btn" id="pre-mc" onclick="applyPreset('mc')">MC/VOKAL</button>
+      </div>
+    </div>
+
+    <div class="eq-grid">
+      <div class="eq-control">
+        <div class="eq-label-row">
+          <span>VOL</span>
+          <span class="eq-val" id="volVal">100%</span>
+        </div>
+        <input type="range" class="vol-slider" id="volSlider" min="0" max="130" value="100" step="1">
+      </div>
+
+      <div class="eq-control">
+        <div class="eq-label-row">
+          <span>BASS</span>
+          <span class="eq-val" id="bassVal">0 dB</span>
+        </div>
+        <input type="range" id="bassSlider" min="-12" max="15" value="0" step="1">
+      </div>
+
+      <div class="eq-control">
+        <div class="eq-label-row">
+          <span>MID</span>
+          <span class="eq-val" id="midVal">0 dB</span>
+        </div>
+        <input type="range" id="midSlider" min="-12" max="12" value="0" step="1">
+      </div>
+
+      <div class="eq-control">
+        <div class="eq-label-row">
+          <span>TREBLE</span>
+          <span class="eq-val" id="trebleVal">0 dB</span>
+        </div>
+        <input type="range" id="trebleSlider" min="-12" max="15" value="0" step="1">
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYLIST QUEUE -->
+  <div class="playlist-header">
+    <span>PLAYLIST (MUAT KE <b>A</b> / <b>B</b> • ⚡ REFF)</span>
+    <button class="btn-clear" onclick="clearPlaylist()">Hapus Semua</button>
+  </div>
+
+  <div class="playlist-container" id="playlistContainer">
+    <div class="empty-state">
+      Tekan <b>+ MP3</b> di pojok kanan atas untuk memasukkan lagu.<br>
+      Gunakan tombol <b>A</b> atau <b>B</b> di setiap lagu untuk menaruhnya ke Deck A atau Deck B, lalu geser <b>Crossfader</b> di tengah untuk transisi DJ!
+    </div>
+  </div>
+</div>
+
+<!-- DUAL AUDIO ELEMENTS -->
+<audio id="audioA"></audio>
+<audio id="audioB"></audio>
+
+<script>
+  const fileInput = document.getElementById('fileInput');
+  const playlistContainer = document.getElementById('playlistContainer');
+  const totalTracksLabel = document.getElementById('totalTracksLabel');
+  const autoNextBtn = document.getElementById('autoNextBtn');
+  const autoFadeBtn = document.getElementById('autoFadeBtn');
+  const fadeStopBtn = document.getElementById('fadeStopBtn');
+  const mcTalkBtn = document.getElementById('mcTalkBtn');
+  const crossfader = document.getElementById('crossfader');
+  const wakeBadge = document.getElementById('wakeBadge');
+  const decksWrapper = document.getElementById('decksWrapper');
+  const viewModeBtn = document.getElementById('viewModeBtn');
+  const canvas = document.getElementById('visualizerCanvas');
+  const canvasCtx = canvas.getContext('2d');
+
+  // EQ Elements
+  const volSlider = document.getElementById('volSlider');
+  const bassSlider = document.getElementById('bassSlider');
+  const midSlider = document.getElementById('midSlider');
+  const trebleSlider = document.getElementById('trebleSlider');
+  const volVal = document.getElementById('volVal');
+  const bassVal = document.getElementById('bassVal');
+  const midVal = document.getElementById('midVal');
+  const trebleVal = document.getElementById('trebleVal');
+
+  let playlist = []; // { id, name, url }
+  let focusedDeck = 'A';
+  let isSingleView = false;
+  let autoNext = true;
+  let autoFade = true;
+  let isFadingOut = false;
+  let isMcTalkActive = false;
+  let savedEqBeforeMc = { bass: 0, mid: 0, treble: 0, preset: 'pre-flat' };
+  let wakeLock = null;
+
+  // State per Deck
+  const decks = {
+    A: {
+      audio: document.getElementById('audioA'),
+      trackId: null,
+      titleEl: document.getElementById('titleA'),
+      seekEl: document.getElementById('seekA'),
+      elapsedEl: document.getElementById('elapsedA'),
+      remEl: document.getElementById('remA'),
+      playBtn: document.getElementById('playBtnA'),
+      tempoSlider: document.getElementById('tempoA'),
+      tempoVal: document.getElementById('tempoValA'),
+      cardEl: document.getElementById('deckCardA'),
+      fadeGain: null,
+      xfadeGain: null,
+      autoFadeTriggered: false
+    },
+    B: {
+      audio: document.getElementById('audioB'),
+      trackId: null,
+      titleEl: document.getElementById('titleB'),
+      seekEl: document.getElementById('seekB'),
+      elapsedEl: document.getElementById('elapsedB'),
+      remEl: document.getElementById('remB'),
+      playBtn: document.getElementById('playBtnB'),
+      tempoSlider: document.getElementById('tempoB'),
+      tempoVal: document.getElementById('tempoValB'),
+      cardEl: document.getElementById('deckCardB'),
+      fadeGain: null,
+      xfadeGain: null,
+      autoFadeTriggered: false
+    }
+  };
+
+  // Web Audio Nodes
+  let audioCtx = null;
+  let masterBus = null;
+  let bassFilter = null;
+  let midFilter = null;
+  let trebleFilter = null;
+  let mcDuckGain = null;
+  let masterGain = null;
+  let analyser = null;
+  let isAudioEngineReady = false;
+
+  // Screen Wake Lock
+  async function updateWakeLockState() {
+    const anyPlaying = !decks.A.audio.paused || !decks.B.audio.paused;
+    if (anyPlaying) {
+      if ('wakeLock' in navigator && !wakeLock) {
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeBadge.textContent = '🔆 LAYAR ON';
+          wakeBadge.classList.add('active');
+          wakeLock.addEventListener('release', () => {
+            wakeLock = null;
+            wakeBadge.textContent = 'LAYAR: NORMAL';
+            wakeBadge.classList.remove('active');
+          });
+        } catch (e) {}
+      }
+    } else if (wakeLock) {
+      wakeLock.release().then(() => { wakeLock = null; });
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') updateWakeLockState();
+  });
+
+  // Init Dual-Deck Web Audio Engine
+  function initAudioEngine() {
+    if (!isAudioEngineReady) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+
+      masterBus = audioCtx.createGain();
+      masterBus.gain.value = 1.0;
+
+      // Setup Deck A & Deck B Chains
+      ['A', 'B'].forEach(key => {
+        const d = decks[key];
+        const src = audioCtx.createMediaElementSource(d.audio);
+        d.fadeGain = audioCtx.createGain();
+        d.fadeGain.gain.value = 1.0;
+
+        d.xfadeGain = audioCtx.createGain();
+        d.xfadeGain.gain.value = 1.0;
+
+        src.connect(d.fadeGain).connect(d.xfadeGain).connect(masterBus);
+      });
+
+      // Master EQ & Dynamics
+      bassFilter = audioCtx.createBiquadFilter();
+      bassFilter.type = 'lowshelf';
+      bassFilter.frequency.value = 120;
+      bassFilter.gain.value = parseFloat(bassSlider.value);
+
+      midFilter = audioCtx.createBiquadFilter();
+      midFilter.type = 'peaking';
+      midFilter.frequency.value = 1000;
+      midFilter.Q.value = 1.0;
+      midFilter.gain.value = parseFloat(midSlider.value);
+
+      trebleFilter = audioCtx.createBiquadFilter();
+      trebleFilter.type = 'highshelf';
+      trebleFilter.frequency.value = 6000;
+      trebleFilter.gain.value = parseFloat(trebleSlider.value);
+
+      mcDuckGain = audioCtx.createGain();
+      mcDuckGain.gain.value = 1.0;
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = parseFloat(volSlider.value) / 100;
+
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 64;
+
+      masterBus
+        .connect(bassFilter)
+        .connect(midFilter)
+        .connect(trebleFilter)
+        .connect(mcDuckGain)
+        .connect(masterGain)
+        .connect(analyser)
+        .connect(audioCtx.destination);
+
+      isAudioEngineReady = true;
+      applyCrossfader();
+      drawVisualizer();
+    }
+
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function drawVisualizer() {
+    requestAnimationFrame(drawVisualizer);
+    if (!analyser) return;
+
+    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(dataArray);
+    canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const bars = 20;
+    const barWidth = (canvas.width / bars) - 2;
+    for (let i = 0; i < bars; i++) {
+      const val = dataArray[i] || 0;
+      const barHeight = Math.max(3, (val / 255) * (canvas.height - 4));
+      const x = i * (barWidth + 2) + 1;
+      const y = canvas.height - barHeight;
+      canvasCtx.fillStyle = val > 180 ? '#f59e0b' : '#38bdf8';
+      canvasCtx.fillRect(x, y, barWidth, barHeight);
+    }
+  }
+
+  // CROSSFADER LOGIC (Center = 100% A + 100% B)
+  function applyCrossfader() {
+    const x = parseFloat(crossfader.value); // -1 (A) to +1 (B)
+    const gainA = x <= 0 ? 1.0 : Math.max(0, 1.0 - x);
+    const gainB = x >= 0 ? 1.0 : Math.max(0, 1.0 + x);
+
+    if (isAudioEngineReady && audioCtx) {
+      const now = audioCtx.currentTime;
+      decks.A.xfadeGain.gain.setTargetAtTime(gainA, now, 0.015);
+      decks.B.xfadeGain.gain.setTargetAtTime(gainB, now, 0.015);
+    }
+  }
+
+  function snapCrossfader(val) {
+    initAudioEngine();
+    crossfader.value = val;
+    applyCrossfader();
+    if (val === -1) setFocusedDeck('A');
+    if (val === 1) setFocusedDeck('B');
+  }
+
+  crossfader.addEventListener('input', () => {
+    initAudioEngine();
+    applyCrossfader();
+  });
+
+  // RESPON CEPAT MC #1: MC TALKOVER (Ducking + Auto EQ Vokal)
+  function toggleMcTalk() {
+    initAudioEngine();
+    const now = audioCtx.currentTime;
+
+    if (!isMcTalkActive) {
+      // Simpan EQ sebelum MC bicara
+      const activePre = document.querySelector('.preset-btn.active');
+      savedEqBeforeMc = {
+        bass: parseFloat(bassSlider.value),
+        mid: parseFloat(midSlider.value),
+        treble: parseFloat(trebleSlider.value),
+        presetId: activePre ? activePre.id : null
+      };
+
+      isMcTalkActive = true;
+      mcTalkBtn.classList.add('active');
+      mcTalkBtn.textContent = '🎤 MC ON (TAP BALIK)';
+
+      // Turunkan volume musik perlahan ke 18% agar tidak menabrak suara MC
+      mcDuckGain.gain.cancelScheduledValues(now);
+      mcDuckGain.gain.setValueAtTime(mcDuckGain.gain.value, now);
+      mcDuckGain.gain.linearRampToValueAtTime(0.18, now + 0.75);
+
+      // Otomatis aktifkan preset MC/Vokal agar bass tidak berdengung
+      applyPreset('mc');
+    } else {
+      isMcTalkActive = false;
+      mcTalkBtn.classList.remove('active');
+      mcTalkBtn.textContent = '🎤 MC TALK (DUCK + VOKAL)';
+
+      // Naikkan kembali volume musik secara halus
+      mcDuckGain.gain.cancelScheduledValues(now);
+      mcDuckGain.gain.setValueAtTime(mcDuckGain.gain.value, now);
+      mcDuckGain.gain.linearRampToValueAtTime(1.0, now + 0.9);
+
+      // Kembalikan EQ semula
+      clearPresetActive();
+      bassSlider.value = savedEqBeforeMc.bass;
+      midSlider.value = savedEqBeforeMc.mid;
+      trebleSlider.value = savedEqBeforeMc.treble;
+      if (savedEqBeforeMc.presetId) {
+        const el = document.getElementById(savedEqBeforeMc.presetId);
+        if (el) el.classList.add('active');
+      }
+      updateAudioParams();
+    }
+  }
+
+  // RESPON CEPAT MC #2: FADE STOP (Turun perlahan lalu Pause semua deck aktif)
+  function resetFadeGainInstant(deckKey = null) {
+    isFadingOut = false;
+    fadeStopBtn.classList.remove('fading');
+    fadeStopBtn.textContent = '🔉 FADE STOP (MC)';
+
+    const keys = deckKey ? [deckKey] : ['A', 'B'];
+    keys.forEach(k => {
+      const d = decks[k];
+      if (isAudioEngineReady && d.fadeGain && audioCtx) {
+        d.fadeGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        d.fadeGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+      }
+    });
+  }
+
+  function triggerFadeStop() {
+    const playingKeys = ['A', 'B'].filter(k => !decks[k].audio.paused);
+    if (!playingKeys.length || isFadingOut) return;
+    initAudioEngine();
+
+    isFadingOut = true;
+    fadeStopBtn.classList.add('fading');
+    fadeStopBtn.textContent = '⏳ FADING OUT...';
+
+    const now = audioCtx.currentTime;
+    playingKeys.forEach(k => {
+      const fg = decks[k].fadeGain.gain;
+      fg.cancelScheduledValues(now);
+      fg.setValueAtTime(fg.value, now);
+      fg.linearRampToValueAtTime(0.001, now + 2.4);
+    });
+
+    setTimeout(() => {
+      if (isFadingOut) {
+        playingKeys.forEach(k => decks[k].audio.pause());
+        resetFadeGainInstant();
+      }
+    }, 2450);
+  }
+
+  // TEMPO / BPM PITCH
+  function setTempo(deckKey, val) {
+    const rate = parseFloat(val);
+    const d = decks[deckKey];
+    d.audio.playbackRate = rate;
+    const pct = Math.round((rate - 1) * 100);
+    d.tempoVal.textContent = `${pct > 0 ? '+' : ''}${pct}%`;
+  }
+
+  function resetTempo(deckKey, event) {
+    if (event) event.stopPropagation();
+    const d = decks[deckKey];
+    d.tempoSlider.value = "1.00";
+    setTempo(deckKey, 1.0);
+  }
+
+  // EQUALIZER & VOLUME
+  function updateAudioParams() {
+    const vol = parseFloat(volSlider.value);
+    const bass = parseFloat(bassSlider.value);
+    const mid = parseFloat(midSlider.value);
+    const treble = parseFloat(trebleSlider.value);
+
+    volVal.textContent = `${vol}%`;
+    volVal.classList.toggle('boosted', vol > 100);
+
+    bassVal.textContent = `${bass > 0 ? '+' : ''}${bass} dB`;
+    bassVal.classList.toggle('boosted', bass > 0);
+
+    midVal.textContent = `${mid > 0 ? '+' : ''}${mid} dB`;
+    midVal.classList.toggle('boosted', mid > 0);
+
+    trebleVal.textContent = `${treble > 0 ? '+' : ''}${treble} dB`;
+    trebleVal.classList.toggle('boosted', treble > 0);
+
+    if (isAudioEngineReady && audioCtx) {
+      const now = audioCtx.currentTime;
+      masterGain.gain.setTargetAtTime(vol / 100, now, 0.02);
+      bassFilter.gain.setTargetAtTime(bass, now, 0.02);
+      midFilter.gain.setTargetAtTime(mid, now, 0.02);
+      trebleFilter.gain.setTargetAtTime(treble, now, 0.02);
+    }
+  }
+
+  function clearPresetActive() {
+    document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+  }
+
+  function applyPreset(type) {
+    initAudioEngine();
+    clearPresetActive();
+
+    if (type === 'flat') {
+      bassSlider.value = 0;
+      midSlider.value = 0;
+      trebleSlider.value = 0;
+      document.getElementById('pre-flat').classList.add('active');
+    } else if (type === 'bass') {
+      bassSlider.value = 9;
+      midSlider.value = -1;
+      trebleSlider.value = 3;
+      document.getElementById('pre-bass').classList.add('active');
+    } else if (type === 'mc') {
+      bassSlider.value = -6;
+      midSlider.value = 4;
+      trebleSlider.value = 2;
+      document.getElementById('pre-mc').classList.add('active');
+    }
+
+    updateAudioParams();
+  }
+
+  [volSlider, bassSlider, midSlider, trebleSlider].forEach(slider => {
+    slider.addEventListener('input', () => {
+      initAudioEngine();
+      if (slider !== volSlider) clearPresetActive();
+      updateAudioParams();
+    });
+  });
+
+  // VIEW MODE & FOCUS
+  function setFocusedDeck(deckKey) {
+    focusedDeck = deckKey;
+    decks.A.cardEl.classList.toggle('focused', deckKey === 'A');
+    decks.B.cardEl.classList.toggle('focused', deckKey === 'B');
+    if (isSingleView) updateSingleViewVisibility();
+  }
+
+  function toggleDeckView() {
+    isSingleView = !isSingleView;
+    viewModeBtn.textContent = isSingleView ? `1 DECK (${focusedDeck})` : '2 DECK';
+    decksWrapper.classList.toggle('single-mode', isSingleView);
+    updateSingleViewVisibility();
+  }
+
+  function updateSingleViewVisibility() {
+    decks.A.cardEl.classList.toggle('hidden-single', isSingleView && focusedDeck !== 'A');
+    decks.B.cardEl.classList.toggle('hidden-single', isSingleView && focusedDeck !== 'B');
+    if (isSingleView) viewModeBtn.textContent = `1 DECK (${focusedDeck})`;
+  }
+
+  function formatTime(sec) {
+    if (isNaN(sec) || !isFinite(sec)) return "00:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  // PLAYLIST MANAGEMENT
+  fileInput.addEventListener('change', (e) => {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+
+    const wasEmpty = playlist.length === 0;
+    files.forEach((file) => {
+      const cleanName = file.name.replace(/\.[^/.]+$/, "");
+      playlist.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : Date.now() + Math.random(),
+        name: cleanName,
+        url: URL.createObjectURL(file)
+      });
+    });
+
+    if (wasEmpty && playlist.length > 0) {
+      loadToDeck('A', playlist[0].id, false);
+      if (playlist.length > 1) {
+        loadToDeck('B', playlist[1].id, false);
+      }
+    }
+
+    renderPlaylist();
+    fileInput.value = '';
+  });
+
+  function loadToDeck(deckKey, trackId, autoPlay = true, startAtReff = false, fadeIn = false) {
+    const track = playlist.find(t => t.id === trackId);
+    if (!track) return;
+
+    const d = decks[deckKey];
+    d.trackId = trackId;
+    d.autoFadeTriggered = false;
+    d.audio.src = track.url;
+    d.audio.playbackRate = parseFloat(d.tempoSlider.value);
+    d.titleEl.textContent = track.name;
+    setFocusedDeck(deckKey);
+    renderPlaylist();
+
+    if (startAtReff) {
+      d.audio.addEventListener('loadedmetadata', function onMeta() {
+        d.audio.currentTime = d.audio.duration * 0.35;
+        d.audio.removeEventListener('loadedmetadata', onMeta);
+      });
+    }
+
+    if (autoPlay) {
+      initAudioEngine();
+      resetFadeGainInstant(deckKey);
+
+      if (fadeIn && isAudioEngineReady && d.fadeGain) {
+        const now = audioCtx.currentTime;
+        d.fadeGain.gain.setValueAtTime(0.05, now);
+        d.fadeGain.gain.linearRampToValueAtTime(1.0, now + 1.5);
+      }
+
+      d.audio.play().catch(err => console.warn("Butuh interaksi:", err));
+    }
+  }
+
+  function togglePlay(deckKey, event) {
+    if (event) event.stopPropagation();
+    if (!playlist.length) return;
+    initAudioEngine();
+    resetFadeGainInstant(deckKey);
+    setFocusedDeck(deckKey);
+
+    const d = decks[deckKey];
+    if (!d.trackId) {
+      loadToDeck(deckKey, playlist[0].id, true);
+      return;
+    }
+
+    if (d.audio.paused) {
+      d.audio.play();
+    } else {
+      d.audio.pause();
+    }
+  }
+
+  function nextTrack(deckKey, event, withFadeIn = false) {
+    if (event) event.stopPropagation();
+    if (!playlist.length) return;
+    const d = decks[deckKey];
+    const idx = playlist.findIndex(t => t.id === d.trackId);
+    const nextIdx = (idx + 1) < playlist.length ? idx + 1 : 0;
+    loadToDeck(deckKey, playlist[nextIdx].id, true, false, withFadeIn);
+  }
+
+  function prevTrack(deckKey, event) {
+    if (event) event.stopPropagation();
+    if (!playlist.length) return;
+    const d = decks[deckKey];
+    if (d.audio.currentTime > 3) {
+      d.audio.currentTime = 0;
+      return;
+    }
+    const idx = playlist.findIndex(t => t.id === d.trackId);
+    const prevIdx = (idx - 1) >= 0 ? idx - 1 : playlist.length - 1;
+    loadToDeck(deckKey, playlist[prevIdx].id, true);
+  }
+
+  function jumpReff(deckKey, event) {
+    if (event) event.stopPropagation();
+    const d = decks[deckKey];
+    if (!playlist.length || !d.audio.duration) return;
+    initAudioEngine();
+    resetFadeGainInstant(deckKey);
+    setFocusedDeck(deckKey);
+    d.audio.currentTime = d.audio.duration * 0.35;
+    if (d.audio.paused) d.audio.play();
+  }
+
+  function previewTrackReff(trackId, event) {
+    event.stopPropagation();
+    loadToDeck(focusedDeck, trackId, true, true);
+  }
+
+  function toggleAutoNext() {
+    autoNext = !autoNext;
+    autoNextBtn.textContent = autoNext ? "NEXT: ON" : "NEXT: OFF";
+    autoNextBtn.classList.toggle('off', !autoNext);
+  }
+
+  function toggleAutoFade() {
+    autoFade = !autoFade;
+    autoFadeBtn.textContent = autoFade ? "FADE: ON" : "FADE: OFF";
+    autoFadeBtn.classList.toggle('off', !autoFade);
+  }
+
+  function moveTrack(index, direction, event) {
+    event.stopPropagation();
+    const newIndex = index + direction;
+    if (newIndex < 0 || newIndex >= playlist.length) return;
+
+    const temp = playlist[index];
+    playlist[index] = playlist[newIndex];
+    playlist[newIndex] = temp;
+    renderPlaylist();
+  }
+
+  function removeTrack(index, event) {
+    event.stopPropagation();
+    const removed = playlist[index];
+    URL.revokeObjectURL(removed.url);
+    playlist.splice(index, 1);
+
+    ['A', 'B'].forEach(k => {
+      const d = decks[k];
+      if (d.trackId === removed.id) {
+        d.audio.pause();
+        d.audio.src = '';
+        d.trackId = null;
+        d.titleEl.textContent = "Kosong (Pilih lagu)";
+        d.seekEl.value = 0;
+        d.elapsedEl.textContent = "00:00";
+        d.remEl.textContent = "-00:00";
+      }
+    });
+
+    updateWakeLockState();
+    renderPlaylist();
+  }
+
+  function clearPlaylist() {
+    if (!playlist.length) return;
+    if (!confirm("Kosongkan semua daftar lagu?")) return;
+
+    playlist.forEach(t => URL.revokeObjectURL(t.url));
+    playlist = [];
+    ['A', 'B'].forEach(k => {
+      const d = decks[k];
+      d.audio.pause();
+      d.audio.src = '';
+      d.trackId = null;
+      d.titleEl.textContent = "Kosong (Pilih lagu)";
+      d.seekEl.value = 0;
+      d.elapsedEl.textContent = "00:00";
+      d.remEl.textContent = "-00:00";
+    });
+    resetFadeGainInstant();
+    updateWakeLockState();
+    renderPlaylist();
+  }
+
+  function renderPlaylist() {
+    totalTracksLabel.textContent = `${playlist.length} LAGU`;
+    if (!playlist.length) {
+      playlistContainer.innerHTML = `
+        <div class="empty-state">
+          Tekan <b>+ MP3</b> di pojok kanan atas untuk memasukkan lagu.<br>
+          Gunakan tombol <b>A</b> atau <b>B</b> di setiap lagu untuk menaruhnya ke Deck A atau Deck B, lalu geser <b>Crossfader</b> di tengah untuk transisi DJ!
+        </div>`;
+      return;
+    }
+
+    playlistContainer.innerHTML = playlist.map((track, idx) => {
+      const onA = decks.A.trackId === track.id;
+      const onB = decks.B.trackId === track.id;
+      let statusClass = '';
+      let deckBadges = '';
+
+      if (onA && onB) {
+        statusClass = 'on-both';
+        deckBadges = ` • <span class="badge-a">DECK A</span> & <span class="badge-b">DECK B</span>`;
+      } else if (onA) {
+        statusClass = 'on-a';
+        deckBadges = ` • <span class="badge-a">DECK A</span>`;
+      } else if (onB) {
+        statusClass = 'on-b';
+        deckBadges = ` • <span class="badge-b">DECK B</span>`;
+      }
+
+      return `
+        <div class="track-item ${statusClass}">
+          <div class="track-info" onclick="loadToDeck('${focusedDeck}', '${track.id}', true)">
+            <div class="track-num">#${idx + 1}${deckBadges}</div>
+            <div class="track-name">${track.name}</div>
+          </div>
+          <div class="track-actions">
+            <button class="act-btn load-a" title="Muat ke Deck A" onclick="loadToDeck('A', '${track.id}', false); event.stopPropagation();">A</button>
+            <button class="act-btn load-b" title="Muat ke Deck B" onclick="loadToDeck('B', '${track.id}', false); event.stopPropagation();">B</button>
+            <button class="act-btn reff-mini" title="Cek Reff" onclick="previewTrackReff('${track.id}', event)">⚡</button>
+            <button class="act-btn" onclick="moveTrack(${idx}, -1, event)" ${idx === 0 ? 'disabled' : ''}>▲</button>
+            <button class="act-btn" onclick="moveTrack(${idx}, 1, event)" ${idx === playlist.length - 1 ? 'disabled' : ''}>▼</button>
+            <button class="act-btn del" onclick="removeTrack(${idx}, event)">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Bind Events untuk Deck A & Deck B
+  ['A', 'B'].forEach(key => {
+    const d = decks[key];
+
+    d.audio.addEventListener('play', () => {
+      d.playBtn.textContent = "⏸";
+      d.playBtn.classList.add('paused');
+      updateWakeLockState();
+    });
+
+    d.audio.addEventListener('pause', () => {
+      d.playBtn.textContent = "▶";
+      d.playBtn.classList.remove('paused');
+      updateWakeLockState();
+    });
+
+    d.audio.addEventListener('timeupdate', () => {
+      if (!d.audio.duration) return;
+      const remaining = d.audio.duration - d.audio.currentTime;
+      d.seekEl.value = (d.audio.currentTime / d.audio.duration) * 100;
+      d.elapsedEl.textContent = formatTime(d.audio.currentTime);
+      d.remEl.textContent = `-${formatTime(remaining)}`;
+
+      // Auto-Fade Out 3.5 detik sebelum lagu habis
+      if (
+        autoFade &&
+        autoNext &&
+        !isFadingOut &&
+        !d.autoFadeTriggered &&
+        d.audio.duration > 10 &&
+        remaining <= 3.5 &&
+        remaining > 0.2 &&
+        isAudioEngineReady &&
+        d.fadeGain
+      ) {
+        d.autoFadeTriggered = true;
+        const now = audioCtx.currentTime;
+        d.fadeGain.gain.cancelScheduledValues(now);
+        d.fadeGain.gain.setValueAtTime(d.fadeGain.gain.value, now);
+        d.fadeGain.gain.linearRampToValueAtTime(0.05, now + remaining);
+      }
+    });
+
+    d.seekEl.addEventListener('input', (e) => {
+      e.stopPropagation();
+      if (!d.audio.duration) return;
+      resetFadeGainInstant(key);
+      d.autoFadeTriggered = false;
+      d.audio.currentTime = (d.seekEl.value / 100) * d.audio.duration;
+    });
+
+    d.audio.addEventListener('ended', () => {
+      if (autoNext && playlist.length > 0) {
+        nextTrack(key, null, autoFade);
+      } else {
+        resetFadeGainInstant(key);
+        d.playBtn.textContent = "▶";
+        d.playBtn.classList.remove('paused');
+        updateWakeLockState();
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
