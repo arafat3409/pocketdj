@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PocketDJ Pro — Event Playlist & Karaoke Deck</title>
-  <!-- Favicon Ikon Merah Biru -->
   <link rel="icon" type="image/png" href="icon-pocketdj.png" />
   <link rel="apple-touch-icon" href="icon-pocketdj.png" />
 
@@ -40,7 +39,6 @@
       user-select: none;
     }
 
-    /* HEADER */
     .topbar {
       display: flex;
       flex-wrap: wrap;
@@ -118,7 +116,6 @@
       background: currentColor;
     }
 
-    /* MAIN GRID */
     .main-grid {
       display: grid;
       grid-template-columns: 1.35fr 1fr;
@@ -159,7 +156,6 @@
       gap: 8px;
     }
 
-    /* EMERGENCY & MASTER CONTROLS */
     .master-actions {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -211,6 +207,11 @@
       box-shadow: 0 4px 12px var(--red-glow);
     }
 
+    .btn-green {
+      background: linear-gradient(135deg, #059669, #047857);
+      border-color: #10b981;
+    }
+
     .btn-talkover.active {
       background: linear-gradient(135deg, #ef4444, #991b1b);
       border-color: #fca5a5;
@@ -228,7 +229,6 @@
       50% { box-shadow: 0 0 22px rgba(239, 68, 68, 1); }
     }
 
-    /* DUAL DECKS */
     .decks-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -250,13 +250,8 @@
       position: relative;
     }
 
-    .deck.deck-a {
-      border-top: 3px solid var(--blue-primary);
-    }
-
-    .deck.deck-b {
-      border-top: 3px solid var(--red-primary);
-    }
+    .deck.deck-a { border-top: 3px solid var(--blue-primary); }
+    .deck.deck-b { border-top: 3px solid var(--red-primary); }
 
     .deck-badge {
       display: flex;
@@ -267,13 +262,8 @@
       font-weight: 800;
     }
 
-    .deck-a .deck-badge span:first-child {
-      color: #60a5fa;
-    }
-
-    .deck-b .deck-badge span:first-child {
-      color: #f87171;
-    }
+    .deck-a .deck-badge span:first-child { color: #60a5fa; }
+    .deck-b .deck-badge span:first-child { color: #f87171; }
 
     .track-title {
       font-size: 0.92rem;
@@ -285,9 +275,7 @@
       color: #fff;
     }
 
-    .progress-wrap {
-      margin-bottom: 10px;
-    }
+    .progress-wrap { margin-bottom: 10px; }
 
     input[type="range"] {
       width: 100%;
@@ -295,9 +283,7 @@
       cursor: pointer;
     }
 
-    .deck-b input[type="range"] {
-      accent-color: var(--red-primary);
-    }
+    .deck-b input[type="range"] { accent-color: var(--red-primary); }
 
     .time-row {
       display: flex;
@@ -319,7 +305,6 @@
       font-size: 0.8rem;
     }
 
-    /* CROSSFADER */
     .crossfader-box {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
@@ -342,7 +327,6 @@
       border-radius: 999px;
     }
 
-    /* MASTER EQ & VISUALIZER */
     .eq-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -354,10 +338,7 @@
       margin-bottom: 12px;
     }
 
-    .eq-item {
-      text-align: center;
-    }
-
+    .eq-item { text-align: center; }
     .eq-item label {
       display: block;
       font-size: 0.74rem;
@@ -365,7 +346,6 @@
       color: var(--text-muted);
       margin-bottom: 4px;
     }
-
     .eq-item span {
       display: block;
       font-size: 0.72rem;
@@ -382,7 +362,6 @@
       display: block;
     }
 
-    /* JINGLE PADS */
     .jingle-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -397,9 +376,7 @@
       padding: 9px 6px;
     }
 
-    .btn-pad:hover {
-      border-color: var(--cyan-accent);
-    }
+    .btn-pad:hover { border-color: var(--cyan-accent); }
 
     /* YOUTUBE KARAOKE SECTION */
     .yt-search-row {
@@ -419,8 +396,20 @@
       outline: none;
     }
 
-    .input-box:focus {
-      border-color: var(--blue-primary);
+    .input-box:focus { border-color: var(--blue-primary); }
+
+    .yt-now-playing {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #38bdf8;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .yt-player-wrap {
@@ -436,17 +425,21 @@
 
     .yt-player-wrap.theater {
       position: fixed;
-      inset: 12px;
+      inset: 0;
       z-index: 9999;
       aspect-ratio: auto;
-      height: calc(100vh - 24px);
-      border: 2px solid var(--red-primary);
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+      height: 100vh;
+      width: 100vw;
+      border-radius: 0;
+      border: none;
     }
 
-    #ytPlayer {
+    #ytPlayerContainer,
+    #ytPlayerContainer iframe {
       width: 100%;
       height: 100%;
+      border: none;
+      display: block;
     }
 
     .yt-controls-bar {
@@ -462,8 +455,56 @@
       margin-bottom: 10px;
     }
 
+    /* DUAL SCREEN SHARE BOX */
+    .share-lyric-box {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(59, 130, 246, 0.1));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+
+    .share-lyric-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .room-pill {
+      font-family: monospace;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #6ee7b7;
+      background: #06131a;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .qr-drawer {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.25);
+      text-align: center;
+    }
+
+    .qr-drawer.open {
+      display: block;
+    }
+
+    #qrCodeBox {
+      display: inline-block;
+      background: #fff;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
     .yt-results {
-      max-height: 210px;
+      max-height: 240px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -488,11 +529,7 @@
       background: #000;
     }
 
-    .yt-item-info {
-      flex: 1;
-      min-width: 0;
-    }
-
+    .yt-item-info { flex: 1; min-width: 0; }
     .yt-item-title {
       font-size: 0.82rem;
       font-weight: 700;
@@ -500,13 +537,11 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .yt-item-sub {
       font-size: 0.72rem;
       color: var(--text-muted);
     }
 
-    /* PLAYLIST QUEUE */
     .playlist-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -573,30 +608,106 @@
       cursor: pointer;
     }
 
-    .mini-btn:hover {
-      background: var(--blue-primary);
-    }
-
-    .mini-btn.del:hover {
-      background: var(--red-primary);
-    }
+    .mini-btn:hover { background: var(--blue-primary); }
+    .mini-btn.del:hover { background: var(--red-primary); }
 
     .close-theater-btn {
       display: none;
       position: fixed;
-      top: 22px;
-      right: 22px;
+      top: 16px;
+      right: 16px;
       z-index: 10000;
     }
 
     .yt-player-wrap.theater + .close-theater-btn {
       display: inline-flex;
     }
+
+    /* =========================================================
+       SINGER TELEPROMPTER MODE (?layar=XXXX)
+    ========================================================= */
+    #singerModeScreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 99999;
+      flex-direction: column;
+    }
+
+    #singerModeScreen.active {
+      display: flex;
+    }
+
+    .singer-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid #1e293b;
+      font-size: 0.78rem;
+    }
+
+    .singer-video-area {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #000;
+    }
+
+    #singerYtPlayer {
+      width: 100%;
+      height: 100%;
+    }
+
+    .singer-wait-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(circle, #0f172a 0%, #020617 100%);
+      padding: 24px;
+      z-index: 5;
+    }
   </style>
 </head>
 <body>
 
-  <!-- TOP BAR -->
+  <!-- LAYAR KHUSUS HP PENYANYI (OTOMATIS MUNCUL JIKA BUKA LINK ?layar=XXXX) -->
+  <div id="singerModeScreen">
+    <div class="singer-hud">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <span id="singerSyncDot" style="color:#34d399;font-weight:800;">● LIVE SYNC</span>
+        <span id="singerSongTitle" style="color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          Menunggu lagu dari Operator...
+        </span>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <button id="singerMuteBtn" class="mini-btn" onclick="toggleSingerMute()">🔇 Muted (Anti-Gema)</button>
+        <button class="mini-btn del" onclick="exitSingerMode()">Keluar</button>
+      </div>
+    </div>
+
+    <div class="singer-video-area">
+      <div id="singerWaitOverlay" class="singer-wait-overlay">
+        <img src="icon-pocketdj.png" alt="Logo" style="width:68px;height:68px;border-radius:50%;margin-bottom:14px;" onerror="this.style.display='none'"/>
+        <h2 style="font-size:1.2rem;margin-bottom:6px;">Layar Lirik Karaoke Penyanyi</h2>
+        <p id="singerWaitSub" style="font-size:0.86rem;color:#94a3b8;max-width:340px;margin-bottom:16px;">
+          Terhubung ke Room <b id="singerRoomLabel">-</b>. Lirik akan otomatis muncul dan berjalan saat Operator memutar lagu.
+        </p>
+        <button class="btn btn-blue" onclick="tapToUnlockSingerPlayer()">👆 Ketuk Layar untuk Siapkan Video</button>
+      </div>
+      <div id="singerYtPlayer"></div>
+    </div>
+  </div>
+
+  <!-- TAMPILAN UTAMA OPERATOR -->
   <header class="topbar">
     <div class="brand">
       <img
@@ -612,6 +723,10 @@
     </div>
 
     <div class="status-bar">
+      <div id="syncBadge" class="badge">
+        <span class="dot"></span>
+        <span id="syncText">Sync Layar: Menghubungkan...</span>
+      </div>
       <div id="wakeBadge" class="badge">
         <span class="dot"></span>
         <span id="wakeText">Screen Wake: Menunggu Sentuhan</span>
@@ -624,9 +739,8 @@
   </header>
 
   <div class="main-grid">
-    <!-- KOLOM KIRI: DECK DJ, MIXER EQ, & PLAYLIST -->
+    <!-- KOLOM KIRI -->
     <div>
-      <!-- KONTROL UTAMA ACARA -->
       <div class="panel">
         <div class="panel-header">
           <h2>🎛️ Kontrol Utama &amp; Darurat MC</h2>
@@ -648,9 +762,7 @@
           </button>
         </div>
 
-        <!-- DUAL DECK A & B -->
         <div class="decks-grid">
-          <!-- DECK A -->
           <div class="deck deck-a">
             <div class="deck-badge">
               <span>DECK A (BIRU)</span>
@@ -667,12 +779,11 @@
             <div class="deck-controls">
               <button class="btn btn-blue" onclick="togglePlay('A')">▶️ / ⏸️</button>
               <button class="btn" onclick="restartDeck('A')">⏮️ Awal</button>
-              <button id="vocalBtnA" class="btn" onclick="toggleVocalCut('A')" title="Kurangi vokal tengah untuk karaoke MP3">🎤 Karaoke</button>
+              <button id="vocalBtnA" class="btn" onclick="toggleVocalCut('A')">🎤 Karaoke</button>
             </div>
             <audio id="audioA" preload="auto"></audio>
           </div>
 
-          <!-- DECK B -->
           <div class="deck deck-b">
             <div class="deck-badge">
               <span>DECK B (MERAH)</span>
@@ -689,13 +800,12 @@
             <div class="deck-controls">
               <button class="btn btn-red" onclick="togglePlay('B')">▶️ / ⏸️</button>
               <button class="btn" onclick="restartDeck('B')">⏮️ Awal</button>
-              <button id="vocalBtnB" class="btn" onclick="toggleVocalCut('B')" title="Kurangi vokal tengah untuk karaoke MP3">🎤 Karaoke</button>
+              <button id="vocalBtnB" class="btn" onclick="toggleVocalCut('B')">🎤 Karaoke</button>
             </div>
             <audio id="audioB" preload="auto"></audio>
           </div>
         </div>
 
-        <!-- CROSSFADER -->
         <div class="crossfader-box">
           <div class="cf-labels">
             <span style="color:#60a5fa">◀ DECK A (100%)</span>
@@ -710,7 +820,6 @@
           </div>
         </div>
 
-        <!-- MASTER EQ 3-BAND & VOLUME -->
         <div class="eq-grid">
           <div class="eq-item">
             <label>LOW (BASS)</label>
@@ -734,10 +843,8 @@
           </div>
         </div>
 
-        <!-- SPECTRUM VISUALIZER -->
         <canvas id="visualizer" width="600" height="54"></canvas>
 
-        <!-- JINGLE / SFX PADS (0ms LATENCY SYNTH) -->
         <div class="jingle-grid">
           <button class="btn btn-pad" onclick="playSynthSfx('chime')">🔔 Bell / Ding</button>
           <button class="btn btn-pad" onclick="playSynthSfx('fanfare')">🎺 Fanfare Intro</button>
@@ -746,7 +853,6 @@
         </div>
       </div>
 
-      <!-- ANTREAN PLAYLIST LOKAL & YOUTUBE -->
       <div class="panel">
         <div class="panel-header">
           <h2>📋 Antrean Playlist Acara (<span id="queueCount">0</span>)</h2>
@@ -773,12 +879,35 @@
       </div>
     </div>
 
-    <!-- KOLOM KANAN: YOUTUBE ONLINE KARAOKE & SEARCH -->
+    <!-- KOLOM KANAN: YOUTUBE ONLINE KARAOKE & BAGIKAN LAYAR PENYANYI -->
     <div>
       <div class="panel">
         <div class="panel-header">
           <h2>🎤 YouTube Online &amp; Karaoke Deck</h2>
           <span style="font-size:0.75rem;color:#f87171;font-weight:700;">LIVE ONLINE</span>
+        </div>
+
+        <!-- PANEL BAGIKAN LIRIK REAL-TIME KE HP PENYANYI -->
+        <div class="share-lyric-box">
+          <div class="share-lyric-top">
+            <div>
+              <div style="font-size:0.78rem;font-weight:800;color:#6ee7b7;">📺 BAGIKAN LIRIK KE HP PENYANYI (REAL-TIME)</div>
+              <div style="font-size:0.72rem;color:var(--text-muted);">Room: <span id="roomCodeDisplay" class="room-pill">----</span></div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="mini-btn" onclick="toggleQrDrawer()">📲 QR / Link Penyanyi</button>
+              <button class="mini-btn" onclick="copySingerLink()">📋 Salin Link</button>
+              <button class="mini-btn" onclick="forceSyncNow()" title="Kirim ulang posisi detik lagu sekarang">🔄 Sync</button>
+            </div>
+          </div>
+
+          <div id="qrDrawer" class="qr-drawer">
+            <div id="qrCodeBox"></div>
+            <div id="singerLinkText" style="font-size:0.74rem;color:#38bdf8;word-break:break-all;margin-bottom:6px;"></div>
+            <div style="font-size:0.72rem;color:var(--text-muted);">
+              Scan QR di atas pakai HP penyanyi. Suara di HP penyanyi otomatis di-mute agar tidak menggema.
+            </div>
+          </div>
         </div>
 
         <div class="yt-search-row">
@@ -798,9 +927,14 @@
           <button class="mini-btn" onclick="toggleTheaterMode()">🖥️ Layar Penuh Lirik</button>
         </div>
 
-        <!-- YOUTUBE PLAYER -->
+        <div id="ytNowPlaying" class="yt-now-playing">
+          Status YT: Siap — pilih lagu di bawah atau tempel link YouTube
+        </div>
+
         <div id="ytPlayerWrap" class="yt-player-wrap">
-          <div id="ytPlayer"></div>
+          <div id="ytPlayerContainer">
+            <div id="ytPlayer"></div>
+          </div>
         </div>
         <button class="btn btn-red close-theater-btn" onclick="toggleTheaterMode()">✖ Tutup Layar Penuh</button>
 
@@ -816,7 +950,6 @@
           </div>
         </div>
 
-        <!-- HASIL PENCARIAN YOUTUBE -->
         <div style="font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-bottom:6px;">
           Hasil Pencarian / Cepat Muat:
         </div>
@@ -827,7 +960,6 @@
         </div>
       </div>
 
-      <!-- CATATAN KONEKSI MIXER & ZOOM -->
       <div class="panel">
         <div class="panel-header">
           <h2>🔌 Checklist Jalur Kabel Acara</h2>
@@ -836,36 +968,176 @@
           <li><strong style="color:var(--text-main)">Output Laptop/HP:</strong> Gunakan kabel langsung ke channel Line-In di Mixer (matikan Bluetooth).</li>
           <li><strong style="color:var(--text-main)">Audio ke Zoom:</strong> Ambil dari jalur <b>AUX Send</b> mixer agar suara bersih tanpa feedback.</li>
           <li><strong style="color:var(--text-main)">Suara dari Zoom:</strong> Masukkan ke channel terpisah di mixer agar volumenya bisa diatur mandiri.</li>
-          <li><strong style="color:var(--text-main)">Auto-Switch Audio:</strong> Saat YouTube diputar, Deck lokal otomatis terjeda agar suara tidak bertabrakan.</li>
+          <li><strong style="color:var(--text-main)">Layar Penyanyi:</strong> Cukup scan QR Code dari HP penyanyi; lirik akan otomatis sinkron real-time.</li>
         </ul>
       </div>
     </div>
   </div>
 
-  <!-- YOUTUBE IFRAME API -->
+  <!-- LIBRARIES: YOUTUBE API, MQTT REAL-TIME SYNC, & QR CODE -->
   <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <script>
     /* =========================================================
-       1. SCREEN WAKE LOCK (MENJAGA LAYAR TETAP MENYALA)
+       0. DETEKSI MODE OPERATOR VS MODE HP PENYANYI (?layar=XXXX)
+    ========================================================= */
+    const urlParams = new URLSearchParams(window.location.search);
+    const singerRoomParam = urlParams.get('layar');
+    const isSingerMode = Boolean(singerRoomParam);
+
+    let roomCode = singerRoomParam
+      ? singerRoomParam.toUpperCase().trim()
+      : localStorage.getItem('pocketdj_room_code') || String(Math.floor(1000 + Math.random() * 9000));
+
+    if (!isSingerMode) {
+      localStorage.setItem('pocketdj_room_code', roomCode);
+      document.getElementById('roomCodeDisplay').textContent = roomCode;
+    } else {
+      document.getElementById('singerModeScreen').classList.add('active');
+      document.getElementById('singerRoomLabel').textContent = roomCode;
+    }
+
+    function getSingerShareUrl() {
+      const base = window.location.origin + window.location.pathname;
+      return `${base}?layar=${roomCode}`;
+    }
+
+    let qrGenerated = false;
+    function toggleQrDrawer() {
+      const drawer = document.getElementById('qrDrawer');
+      drawer.classList.toggle('open');
+      if (drawer.classList.contains('open') && !qrGenerated) {
+        const shareUrl = getSingerShareUrl();
+        document.getElementById('singerLinkText').textContent = shareUrl;
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(document.getElementById('qrCodeBox'), {
+            text: shareUrl,
+            width: 150,
+            height: 150,
+            colorDark: '#070b14',
+            colorLight: '#ffffff'
+          });
+        }
+        qrGenerated = true;
+      }
+    }
+
+    function copySingerLink() {
+      const shareUrl = getSingerShareUrl();
+      navigator.clipboard?.writeText(shareUrl).then(() => {
+        alert(`Link layar penyanyi berhasil disalin:\n${shareUrl}`);
+      }).catch(() => {
+        prompt('Salin link layar penyanyi ini:', shareUrl);
+      });
+    }
+
+    /* =========================================================
+       1. REAL-TIME SYNC ENGINE (MQTT OVER WSS + RETAINED STATE)
+    ========================================================= */
+    let mqttClient = null;
+    const mqttTopic = `pocketdj/live/v1/${roomCode}/state`;
+
+    function initRealtimeSync() {
+      if (typeof mqtt === 'undefined') return;
+
+      mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+        clientId: 'pdj_' + Math.random().toString(16).slice(2, 10),
+        clean: true,
+        connectTimeout: 5000,
+        reconnectPeriod: 2500
+      });
+
+      mqttClient.on('connect', () => {
+        if (!isSingerMode) {
+          document.getElementById('syncBadge').classList.add('active');
+          document.getElementById('syncText').textContent = `Sync Layar: ONLINE (${roomCode})`;
+          broadcastYoutubeState();
+        } else {
+          document.getElementById('singerSyncDot').textContent = `● LIVE (${roomCode})`;
+          document.getElementById('singerSyncDot').style.color = '#34d399';
+          mqttClient.subscribe(mqttTopic);
+        }
+      });
+
+      mqttClient.on('offline', () => {
+        if (!isSingerMode) {
+          document.getElementById('syncBadge').classList.remove('active');
+          document.getElementById('syncText').textContent = 'Sync Layar: Reconnecting...';
+        } else {
+          document.getElementById('singerSyncDot').textContent = '● Reconnecting...';
+          document.getElementById('singerSyncDot').style.color = '#fbbf24';
+        }
+      });
+
+      mqttClient.on('message', (topic, payload) => {
+        if (!isSingerMode || topic !== mqttTopic) return;
+        try {
+          const state = JSON.parse(payload.toString());
+          applyRemoteStateToSinger(state);
+        } catch (e) {}
+      });
+    }
+
+    function broadcastYoutubeState(forcedPlaying = null) {
+      if (isSingerMode || !mqttClient || !mqttClient.connected || !currentYoutubeId) return;
+
+      let curTime = 0;
+      let isPlaying = false;
+
+      if (ytPlayer && ytApiReady && typeof ytPlayer.getCurrentTime === 'function') {
+        curTime = ytPlayer.getCurrentTime() || 0;
+        const pState = ytPlayer.getPlayerState();
+        isPlaying = forcedPlaying !== null ? forcedPlaying : pState === YT.PlayerState.PLAYING;
+      } else {
+        isPlaying = forcedPlaying !== null ? forcedPlaying : true;
+      }
+
+      const msg = JSON.stringify({
+        videoId: currentYoutubeId,
+        title: currentYoutubeTitle || 'Karaoke Live',
+        isPlaying,
+        time: curTime,
+        sentAt: Date.now()
+      });
+
+      mqttClient.publish(mqttTopic, msg, { qos: 0, retain: true });
+    }
+
+    function forceSyncNow() {
+      broadcastYoutubeState();
+    }
+
+    // Heartbeat setiap 2.5 detik agar detik lirik di HP penyanyi tetap presisi
+    setInterval(() => {
+      if (!isSingerMode && currentYoutubeId && ytPlayer && ytApiReady) {
+        if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+          broadcastYoutubeState(true);
+        }
+      }
+    }, 2500);
+
+    /* =========================================================
+       2. SCREEN WAKE LOCK
     ========================================================= */
     let wakeLock = null;
     async function requestWakeLock() {
       try {
         if ('wakeLock' in navigator) {
           wakeLock = await navigator.wakeLock.request('screen');
-          document.getElementById('wakeBadge').classList.add('active');
-          document.getElementById('wakeText').textContent = 'Screen Wake: AKTIF';
+          if (!isSingerMode) {
+            document.getElementById('wakeBadge').classList.add('active');
+            document.getElementById('wakeText').textContent = 'Screen Wake: AKTIF';
+          }
           wakeLock.addEventListener('release', () => {
-            document.getElementById('wakeBadge').classList.remove('active');
-            document.getElementById('wakeText').textContent = 'Screen Wake: Terlepas';
+            if (!isSingerMode) {
+              document.getElementById('wakeBadge').classList.remove('active');
+              document.getElementById('wakeText').textContent = 'Screen Wake: Terlepas';
+            }
           });
-        } else {
-          document.getElementById('wakeText').textContent = 'Screen Wake: Tidak Didukung Browser';
         }
-      } catch (err) {
-        console.warn('WakeLock info:', err);
-      }
+      } catch (err) {}
     }
 
     document.addEventListener('visibilitychange', () => {
@@ -873,7 +1145,7 @@
     });
 
     /* =========================================================
-       2. WEB AUDIO API ENGINE (DECK A/B, EQ 3-BAND, DUCKING, VOCAL CUT)
+       3. WEB AUDIO API ENGINE (OPERATOR)
     ========================================================= */
     let audioCtx = null;
     let isAudioInit = false;
@@ -895,11 +1167,9 @@
     };
 
     function createVocalRemoverChain(ctx, sourceNode, destinationNode) {
-      // Jalur Normal (Stereo)
       const normalGain = ctx.createGain();
       normalGain.gain.value = 1;
 
-      // Jalur Karaoke (Invert Right channel & sum with Left + Bass Keep)
       const karaokeGain = ctx.createGain();
       karaokeGain.gain.value = 0;
 
@@ -910,7 +1180,6 @@
       const sumMono = ctx.createGain();
       const merger = ctx.createChannelMerger(2);
 
-      // Pertahankan bass (< 160Hz) agar musik karaoke tetap bertenaga
       const bassKeep = ctx.createBiquadFilter();
       bassKeep.type = 'lowpass';
       bassKeep.frequency.value = 160;
@@ -945,7 +1214,7 @@
     }
 
     function initAudioEngine() {
-      if (isAudioInit) {
+      if (isSingerMode || isAudioInit) {
         if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
         return;
       }
@@ -962,7 +1231,6 @@
       nodes.vocalCutA = createVocalRemoverChain(audioCtx, srcA, nodes.gainA);
       nodes.vocalCutB = createVocalRemoverChain(audioCtx, srcB, nodes.gainB);
 
-      // Master 3-Band EQ
       nodes.eqLow = audioCtx.createBiquadFilter();
       nodes.eqLow.type = 'lowshelf';
       nodes.eqLow.frequency.value = 250;
@@ -985,7 +1253,6 @@
       nodes.analyser = audioCtx.createAnalyser();
       nodes.analyser.fftSize = 128;
 
-      // Routing Graph
       nodes.gainA.connect(nodes.eqLow);
       nodes.gainB.connect(nodes.eqLow);
       nodes.eqLow.connect(nodes.eqMid);
@@ -1005,12 +1272,12 @@
     }
 
     document.body.addEventListener('click', () => {
-      if (!isAudioInit) initAudioEngine();
+      if (!isSingerMode && !isAudioInit) initAudioEngine();
       if (!wakeLock) requestWakeLock();
     }, { once: true });
 
     /* =========================================================
-       3. DECK CONTROLS, CROSSFADER & AUTO-MIX
+       4. DECK CONTROLS, CROSSFADER & AUTO-MIX
     ========================================================= */
     let queue = [];
     let currentQueueIndex = -1;
@@ -1034,7 +1301,6 @@
         val === 0.5 ? 'CENTER (50 / 50)' : `A: ${pctA}% | B: ${pctB}%`;
 
       if (isAudioInit) {
-        // Equal-power crossfade curve
         const gainAVal = Math.cos(val * 0.5 * Math.PI);
         const gainBVal = Math.cos((1.0 - val) * 0.5 * Math.PI);
         nodes.gainA.gain.setTargetAtTime(gainAVal, audioCtx.currentTime, 0.02);
@@ -1073,10 +1339,7 @@
         return;
       }
 
-      // Pause YouTube agar suara tidak tabrakan
-      if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
-        ytPlayer.pauseVideo();
-      }
+      ytControl('pause');
 
       const audio = deck === 'A' ? audioA : audioB;
       document.getElementById(`title${deck}`).textContent = item.title;
@@ -1100,7 +1363,7 @@
         return;
       }
       if (audio.paused) {
-        if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+        ytControl('pause');
         audio.play();
       } else {
         audio.pause();
@@ -1121,7 +1384,6 @@
       btn.textContent = isActive ? '🎤 Karaoke: ON' : '🎤 Karaoke';
     }
 
-    // Event Listener Progress & Auto-Transition
     ['A', 'B'].forEach((deck) => {
       const audio = deck === 'A' ? audioA : audioB;
       const seek = document.getElementById(`seek${deck}`);
@@ -1146,7 +1408,6 @@
           seek.value = (audio.currentTime / audio.duration) * 100;
           curTime.textContent = formatTime(audio.currentTime);
 
-          // Auto-Crossfade 4 detik sebelum lagu habis jika Auto-Next aktif
           const remaining = audio.duration - audio.currentTime;
           if (
             autoMixEnabled &&
@@ -1206,7 +1467,7 @@
     }
 
     /* =========================================================
-       4. MC TALKOVER (DUCKING) & FADE STOP
+       5. MC TALKOVER & FADE STOP
     ========================================================= */
     function toggleTalkover() {
       initAudioEngine();
@@ -1214,10 +1475,8 @@
       const btn = document.getElementById('btnTalkover');
       btn.classList.toggle('active', isTalkoverActive);
 
-      // Ducking audio lokal ke 18%
       nodes.duckGain.gain.setTargetAtTime(isTalkoverActive ? 0.18 : 1.0, audioCtx.currentTime, 0.12);
 
-      // Ducking YouTube player ke 20%
       if (ytPlayer && typeof ytPlayer.setVolume === 'function') {
         const normalYtVol = parseInt(document.getElementById('ytVolSlider').value, 10);
         ytPlayer.setVolume(isTalkoverActive ? 20 : normalYtVol);
@@ -1244,9 +1503,8 @@
         } else {
           audioA.pause();
           audioB.pause();
-          if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+          ytControl('pause');
 
-          // Kembalikan gain ke posisi normal setelah berhenti
           nodes.duckGain.gain.setValueAtTime(isTalkoverActive ? 0.18 : 1.0, audioCtx.currentTime);
           if (ytPlayer && typeof ytPlayer.setVolume === 'function') {
             ytPlayer.setVolume(parseInt(document.getElementById('ytVolSlider').value, 10));
@@ -1257,7 +1515,7 @@
     }
 
     /* =========================================================
-       5. MASTER EQ, VISUALIZER & SYNTH JINGLE PADS
+       6. MASTER EQ, VISUALIZER & SYNTH JINGLES
     ========================================================= */
     document.getElementById('eqLow').addEventListener('input', (e) => {
       initAudioEngine();
@@ -1369,7 +1627,7 @@
     }
 
     /* =========================================================
-       6. PLAYLIST QUEUE MANAGEMENT & BACKUP
+       7. PLAYLIST QUEUE MANAGEMENT & BACKUP
     ========================================================= */
     document.getElementById('fileInput').addEventListener('change', (e) => {
       const files = Array.from(e.target.files);
@@ -1385,9 +1643,10 @@
     });
 
     function addYoutubeToQueue(videoId, title) {
+      const cleanId = extractYoutubeId(videoId) || videoId;
       queue.push({
         type: 'youtube',
-        videoId,
+        videoId: cleanId,
         title
       });
       saveYoutubeQueueToStorage();
@@ -1508,39 +1767,95 @@
     });
 
     /* =========================================================
-       7. YOUTUBE ONLINE SEARCH & KARAOKE PLAYER
+       8. YOUTUBE PLAYER (OPERATOR + SINGER SYNC)
     ========================================================= */
     let ytPlayer = null;
+    let ytApiReady = false;
+    let pendingYoutubeVideo = null;
+    let currentYoutubeId = null;
+    let currentYoutubeTitle = '';
+
+    // Variabel khusus HP Penyanyi
+    let singerYtPlayer = null;
+    let singerPlayerReady = false;
+    let singerMuted = true;
+    let latestRemoteState = null;
+
+    function extractYoutubeId(input) {
+      if (!input) return null;
+      const regExp = /(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|v\/)|youtu\.be\/|v=)([a-zA-Z0-9_-]{11})/;
+      const match = String(input).match(regExp);
+      if (match) return match[1];
+      if (/^[a-zA-Z0-9_-]{11}$/.test(String(input).trim())) return String(input).trim();
+      return null;
+    }
 
     function onYouTubeIframeAPIReady() {
+      if (isSingerMode) {
+        initSingerYtPlayer();
+      } else {
+        initYtApiPlayer(currentYoutubeId);
+      }
+    }
+
+    /* --- PLAYER OPERATOR --- */
+    function initYtApiPlayer(videoId) {
+      const vars = {
+        autoplay: 1,
+        controls: 1,
+        rel: 0,
+        modestbranding: 1,
+        playsinline: 1
+      };
+      if (window.location.protocol && window.location.protocol.startsWith('http')) {
+        vars.origin = window.location.origin;
+      }
+
       ytPlayer = new YT.Player('ytPlayer', {
         height: '100%',
         width: '100%',
-        playerVars: {
-          autoplay: 0,
-          controls: 1,
-          rel: 0,
-          modestbranding: 1
-        },
+        videoId: videoId || undefined,
+        playerVars: vars,
         events: {
-          onReady: () => {
-            ytPlayer.setVolume(parseInt(document.getElementById('ytVolSlider').value, 10));
+          onReady: (event) => {
+            ytApiReady = true;
+            event.target.setVolume(parseInt(document.getElementById('ytVolSlider').value, 10));
+            if (pendingYoutubeVideo) {
+              event.target.loadVideoById(pendingYoutubeVideo);
+              pendingYoutubeVideo = null;
+            } else if (videoId) {
+              event.target.playVideo();
+            }
           },
           onStateChange: (event) => {
-            // Saat YouTube mulai play, otomatis pause Deck lokal agar audio tidak tabrakan
             if (event.data === YT.PlayerState.PLAYING) {
               audioA.pause();
               audioB.pause();
-            }
-            // Saat video YouTube selesai, lanjut ke antrean berikutnya jika Auto-Next ON
-            if (event.data === YT.PlayerState.ENDED && autoMixEnabled) {
-              if (currentQueueIndex + 1 < queue.length) {
+              broadcastYoutubeState(true);
+            } else if (event.data === YT.PlayerState.PAUSED) {
+              broadcastYoutubeState(false);
+            } else if (event.data === YT.PlayerState.ENDED) {
+              broadcastYoutubeState(false);
+              if (autoMixEnabled && currentQueueIndex + 1 < queue.length) {
                 playNextFromQueue();
               }
             }
           }
         }
       });
+    }
+
+    function renderDirectIframeFallback(videoId) {
+      const container = document.getElementById('ytPlayerContainer');
+      const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`;
+      container.innerHTML = `<iframe
+        id="ytFallbackFrame"
+        src="${embedUrl}"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen
+      ></iframe>`;
+      ytPlayer = null;
+      ytApiReady = false;
     }
 
     document.getElementById('ytVolSlider').addEventListener('input', (e) => {
@@ -1550,35 +1865,167 @@
     });
 
     function ytControl(action) {
-      if (!ytPlayer) return;
-      if (action === 'play') {
-        audioA.pause();
-        audioB.pause();
-        ytPlayer.playVideo();
-      } else if (action === 'pause') {
-        ytPlayer.pauseVideo();
-      } else if (action === 'restart') {
-        ytPlayer.seekTo(0);
-        ytPlayer.playVideo();
+      if (ytPlayer && ytApiReady && typeof ytPlayer.playVideo === 'function') {
+        if (action === 'play') {
+          audioA.pause();
+          audioB.pause();
+          ytPlayer.playVideo();
+          broadcastYoutubeState(true);
+        } else if (action === 'pause') {
+          ytPlayer.pauseVideo();
+          broadcastYoutubeState(false);
+        } else if (action === 'restart') {
+          ytPlayer.seekTo(0);
+          ytPlayer.playVideo();
+          broadcastYoutubeState(true);
+        }
+        return;
+      }
+
+      const frame = document.getElementById('ytFallbackFrame');
+      if (frame && frame.contentWindow) {
+        const func = action === 'play' ? 'playVideo' : action === 'pause' ? 'pauseVideo' : 'seekTo';
+        const args = action === 'restart' ? [0, true] : [];
+        if (action === 'play') {
+          audioA.pause();
+          audioB.pause();
+        }
+        frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
       }
     }
 
-    function playYoutubeVideo(videoId, title = 'YouTube Karaoke') {
+    function playYoutubeVideo(rawId, title = 'YouTube Karaoke') {
+      const cleanId = extractYoutubeId(rawId);
+      if (!cleanId) {
+        alert('ID Video YouTube tidak valid.');
+        return;
+      }
+
+      currentYoutubeId = cleanId;
+      currentYoutubeTitle = title;
       audioA.pause();
       audioB.pause();
-      if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
-        ytPlayer.loadVideoById(videoId);
+
+      const banner = document.getElementById('ytNowPlaying');
+      banner.textContent = `▶ Memutar YT: ${title}`;
+
+      if (ytPlayer && ytApiReady && typeof ytPlayer.loadVideoById === 'function') {
+        ytPlayer.loadVideoById(cleanId);
+        ytPlayer.playVideo();
+      } else if (window.YT && typeof YT.Player === 'function' && document.getElementById('ytPlayer')) {
+        pendingYoutubeVideo = cleanId;
+        initYtApiPlayer(cleanId);
+      } else {
+        renderDirectIframeFallback(cleanId);
+      }
+
+      // Langsung kirim info lagu baru ke HP Penyanyi
+      broadcastYoutubeState(true);
+    }
+
+    /* --- PLAYER HP PENYANYI (REMOTE TELEPROMPTER) --- */
+    function initSingerYtPlayer() {
+      const vars = {
+        autoplay: 1,
+        mute: 1,
+        controls: 1,
+        rel: 0,
+        modestbranding: 1,
+        playsinline: 1
+      };
+      if (window.location.protocol && window.location.protocol.startsWith('http')) {
+        vars.origin = window.location.origin;
+      }
+
+      singerYtPlayer = new YT.Player('singerYtPlayer', {
+        height: '100%',
+        width: '100%',
+        playerVars: vars,
+        events: {
+          onReady: (event) => {
+            singerPlayerReady = true;
+            event.target.mute();
+            if (latestRemoteState) {
+              applyRemoteStateToSinger(latestRemoteState);
+            }
+          }
+        }
+      });
+    }
+
+    function applyRemoteStateToSinger(state) {
+      latestRemoteState = state;
+      if (!state || !state.videoId) return;
+
+      document.getElementById('singerSongTitle').textContent = state.title || 'Karaoke Live';
+      const overlay = document.getElementById('singerWaitOverlay');
+      if (overlay) overlay.style.display = 'none';
+
+      if (!singerPlayerReady || !singerYtPlayer || typeof singerYtPlayer.loadVideoById !== 'function') {
+        return;
+      }
+
+      const elapsed = state.isPlaying ? Math.max(0, (Date.now() - (state.sentAt || Date.now())) / 1000) : 0;
+      const targetTime = (state.time || 0) + elapsed;
+
+      const currentUrl = singerYtPlayer.getVideoUrl ? singerYtPlayer.getVideoUrl() : '';
+      const isDifferentVideo = !currentUrl.includes(state.videoId);
+
+      if (isDifferentVideo) {
+        if (singerMuted) singerYtPlayer.mute();
+        singerYtPlayer.loadVideoById({
+          videoId: state.videoId,
+          startSeconds: targetTime
+        });
+        if (!state.isPlaying) {
+          setTimeout(() => singerYtPlayer.pauseVideo(), 600);
+        }
+        return;
+      }
+
+      // Koreksi selisih waktu jika melenceng lebih dari 1.2 detik
+      const localTime = singerYtPlayer.getCurrentTime ? singerYtPlayer.getCurrentTime() : 0;
+      if (Math.abs(localTime - targetTime) > 1.2) {
+        singerYtPlayer.seekTo(targetTime, true);
+      }
+
+      const pState = singerYtPlayer.getPlayerState ? singerYtPlayer.getPlayerState() : -1;
+      if (state.isPlaying && pState !== YT.PlayerState.PLAYING) {
+        if (singerMuted) singerYtPlayer.mute();
+        singerYtPlayer.playVideo();
+      } else if (!state.isPlaying && pState === YT.PlayerState.PLAYING) {
+        singerYtPlayer.pauseVideo();
       }
     }
 
-    function extractYoutubeId(input) {
-      const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
-      const match = input.match(regExp);
-      if (match) return match[1];
-      if (/^[a-zA-Z0-9_-]{11}$/.test(input.trim())) return input.trim();
-      return null;
+    function tapToUnlockSingerPlayer() {
+      requestWakeLock();
+      document.getElementById('singerWaitOverlay').style.display = 'none';
+      if (singerPlayerReady && singerYtPlayer && latestRemoteState) {
+        applyRemoteStateToSinger(latestRemoteState);
+      }
     }
 
+    function toggleSingerMute() {
+      singerMuted = !singerMuted;
+      const btn = document.getElementById('singerMuteBtn');
+      if (singerYtPlayer && singerPlayerReady) {
+        if (singerMuted) {
+          singerYtPlayer.mute();
+          btn.textContent = '🔇 Muted (Anti-Gema)';
+        } else {
+          singerYtPlayer.unMute();
+          singerYtPlayer.setVolume(80);
+          btn.textContent = '🔊 Suara HP: ON';
+        }
+      }
+    }
+
+    function exitSingerMode() {
+      window.location.href = window.location.origin + window.location.pathname;
+    }
+
+    /* --- PENCARIAN YOUTUBE --- */
     function quickKaraokeAppend() {
       const inp = document.getElementById('ytSearchInput');
       if (!inp.value.toLowerCase().includes('karaoke')) {
@@ -1610,7 +2057,7 @@
             <img src="https://i.ytimg.com/vi/${directId}/mqdefault.jpg" alt="thumb" />
             <div class="yt-item-info">
               <div class="yt-item-title">Link YouTube Dimuat (${directId})</div>
-              <div class="yt-item-sub">Siap diputar langsung di player</div>
+              <div class="yt-item-sub">Terkirim otomatis ke layar penyanyi</div>
             </div>
             <button class="mini-btn" onclick="addYoutubeToQueue('${directId}', 'YouTube (${directId})')">+ Antrean</button>
           </div>
@@ -1620,7 +2067,6 @@
 
       resultsBox.innerHTML = `<div style="text-align:center;padding:14px;font-size:0.82rem;color:#38bdf8;">⏳ Mencari "${raw}" secara online...</div>`;
 
-      // Public Piped API fallback list untuk pencarian tanpa backend
       const pipedInstances = [
         'https://pipedapi.kavin.rocks',
         'https://pipedapi.adminforge.de',
@@ -1659,7 +2105,7 @@
 
       resultsBox.innerHTML = items
         .map((vid) => {
-          const id = (vid.url || '').split('v=')[1] || '';
+          const id = extractYoutubeId(vid.url || '') || '';
           const safeTitle = (vid.title || 'Lagu YouTube').replace(/'/g, "\\'").replace(/"/g, '&quot;');
           const thumb = vid.thumbnail || `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
           return `
@@ -1678,10 +2124,10 @@
     }
 
     /* =========================================================
-       8. KEYBOARD SHORTCUTS & INIT
+       9. KEYBOARD SHORTCUTS & STARTUP
     ========================================================= */
     document.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT') return;
+      if (isSingerMode || e.target.tagName === 'INPUT') return;
       if (e.code === 'KeyT') {
         e.preventDefault();
         toggleTalkover();
@@ -1694,7 +2140,10 @@
       }
     });
 
-    loadSavedYoutubeQueue();
+    if (!isSingerMode) {
+      loadSavedYoutubeQueue();
+    }
+    initRealtimeSync();
   </script>
 </body>
 </html>
